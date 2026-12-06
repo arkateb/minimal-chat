@@ -20,7 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
       - name: Prepare web assets
         run: |
           mkdir -p www
@@ -41,6 +40,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
+          ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
           echo "$KEYSTORE_B64" | base64 -d > release.jks
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
