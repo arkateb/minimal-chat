@@ -1,6 +1,6 @@
 // Offline shell. Only same-origin GETs are cached; API calls go straight to the network.
-const CACHE = 'mc-shell-v1.3.1';
-const SHELL = ['./', 'index.html', 'styles.css', 'md.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];
+const CACHE = 'mc-shell-v1.4.0';
+const SHELL = ['./', 'index.html', 'styles.css', 'icons.js', 'md.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

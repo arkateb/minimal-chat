@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.3.1';
+const VERSION = '1.4.0';
 const BUILD_DATE = '2026-12-06';
 
 // ---------- Providers ----------
@@ -17,6 +17,7 @@ const PROVIDERS = {
 // ---------- i18n ----------
 const I18N = {
   fa: {
+    attach: 'پیوست فایل', noVision: 'این مدل تصویر نمی‌بیند؛ یک مدل «تصویرخوان» انتخاب کن.', noAttachMedia: 'برای مدل‌های ساخت تصویر/ویدیو/صدا فایل پیوست نمی‌شود.', fileTooBig: n => `فایل «${n}» بزرگ است یا پشتیبانی نمی‌شود.`, readingFile: 'در حال خواندن فایل…', truncated: '✂ پاسخ به سقف «حداکثر طول پاسخ» رسید و ناقص ماند. از تنظیمات بیشترش کن یا بنویس «ادامه بده».', pdfFail: 'خواندن PDF نشد (اینترنت لازم است).',
     cat_fav: 'ستاره‌دار', cat_top: 'پیشنهادی', cat_all: 'همه', cat_chat: 'چت', cat_reasoning: 'استدلال', cat_code: 'کدنویسی', cat_vision: 'تصویر‌خوان', cat_image: 'ساخت تصویر', cat_video: 'ساخت ویدیو', cat_tts: 'متن به صدا',
     top_best: 'قوی‌ترین', top_value: 'بهترین نسبت قیمت', top_strong: 'قوی', top_fast: 'سریع و ارزان', top_code: 'کد', top_image: 'تصویر باکیفیت', top_imgtext: 'متن داخل تصویر', top_cheap: 'ارزان', top_video: 'ویدیو', top_tts: 'صدا',
     noFavs: 'هنوز مدلی ستاره نزدی؛ کنار هر مدل ☆ را بزن.', noneInCat: 'مدلی در این دسته نیست.', thinkingNow: 'مدل در حال فکر کردن…', writing: 'در حال نوشتن…',
@@ -24,7 +25,7 @@ const I18N = {
     phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
     about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
-    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: '💳 موجودی حساب Runcrate برای این مدل کافی نیست. مدل ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا از runcrate.ai اعتبار بخر (حداقل ۱۰ دلار).',
+    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: 'موجودی حساب Runcrate برای این مدل کافی نیست. مدل ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا از runcrate.ai اعتبار بخر (حداقل ۱۰ دلار).',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
     apiKey: 'کلید API', save: 'ذخیره', exportChats: 'خروجی گرفتن از گفتگوها (JSON)', wipe: 'پاک کردن همه‌ی داده‌ها',
     privacy: 'کلیدها و گفتگوها فقط روی همین دستگاه ذخیره می‌شوند و کلید فقط به سرور همان سرویس‌دهنده فرستاده می‌شود.',
@@ -37,6 +38,7 @@ const I18N = {
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
   },
   en: {
+    attach: 'Attach file', noVision: 'This model can’t see images; pick a Vision model.', noAttachMedia: 'Attachments aren’t supported for image/video/speech models.', fileTooBig: n => `“${n}” is too large or unsupported.`, readingFile: 'Reading file…', truncated: '✂ Reply hit the “Max reply length” limit. Raise it in Settings or say “continue”.', pdfFail: 'Could not read the PDF (needs internet).',
     cat_fav: 'Starred', cat_top: 'Recommended', cat_all: 'All', cat_chat: 'Chat', cat_reasoning: 'Reasoning', cat_code: 'Code', cat_vision: 'Vision', cat_image: 'Image', cat_video: 'Video', cat_tts: 'Speech',
     top_best: 'strongest', top_value: 'best value', top_strong: 'strong', top_fast: 'fast & cheap', top_code: 'code', top_image: 'high quality', top_imgtext: 'text in images', top_cheap: 'cheap', top_video: 'video', top_tts: 'voice',
     noFavs: 'No starred models yet — tap ☆ next to a model.', noneInCat: 'No models in this category.', thinkingNow: 'Model is thinking…', writing: 'Writing…',
@@ -44,7 +46,7 @@ const I18N = {
     phImage: 'Describe the image…', phVideo: 'Describe the video…', phTts: 'Text to speak…', videoConfirm: 'Video generation costs more than chat (cents to dollars per clip). Continue?',
     about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
-    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: '💳 Your Runcrate balance is too low for this model. Pick a cheaper model, lower “Max reply length” in Settings, or add credits at runcrate.ai (min $10).',
+    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: 'Your Runcrate balance is too low for this model. Pick a cheaper model, lower “Max reply length” in Settings, or add credits at runcrate.ai (min $10).',
     apiKeys: 'API keys', addKey: 'Add key', editKey: 'Edit key', provider: 'Provider', label: 'Label', baseUrl: 'Base URL',
     apiKey: 'API key', save: 'Save', exportChats: 'Export chats (JSON)', wipe: 'Delete all data',
     privacy: 'Keys and chats are stored only on this device; a key is only sent to its own provider.',
@@ -100,33 +102,33 @@ function applyLang() {
   document.documentElement.dir = fa ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('#input').placeholder = t('placeholder');
-  document.querySelectorAll('.back').forEach(b => b.textContent = fa ? '→' : '←');
   if (currentView === 'about') renderAbout();
   renderAll();
 }
 
 // ---------- Chats ----------
-function newChat() {
+function newChat(quiet) {
+  const cur = curChat();
+  if (cur && !cur.messages.length) { if (quiet !== true) { closeDrawer(); $('#input').focus(); } return; } // reuse empty chat
   const k = keyById(settings.lastKeyId) || settings.keys[0];
   const c = { id: uid(), title: '', keyId: k?.id || null, model: settings.lastModel || (k ? PROVIDERS[k.provider].models[0] || '' : ''), messages: [], created: Date.now(), updated: Date.now() };
   chats.unshift(c); settings.currentChatId = c.id;
-  persistChats(); persistSettings(); renderAll(); closeDrawer();
-  $('#input').focus();
+  persistChats(); persistSettings();
+  if (quiet === true) return;
+  renderAll(); closeDrawer(); $('#input').focus();
 }
 
 function ensureChat() {
-  if (!curChat()) {
-    if (chats.length) settings.currentChatId = chats[0].id; else newChat();
-  }
+  if (!curChat()) newChat(true);
   return curChat();
 }
 
 function deleteChat(id) {
   if (!confirm(t('confirmDel'))) return;
   const dead = chats.find(c => c.id === id);
-  (dead?.messages || []).forEach(m => (m.media || []).forEach(md => md.id && idb.del(md.id).catch(() => {})));
+  (dead?.messages || []).forEach(m => [...(m.media || []), ...(m.att || [])].forEach(md => md.id && idb.del(md.id).catch(() => {})));
   chats = chats.filter(c => c.id !== id);
-  if (settings.currentChatId === id) settings.currentChatId = chats[0]?.id || null;
+  if (settings.currentChatId === id) { settings.currentChatId = null; ensureChat(); }
   persistChats(); persistSettings();
   if (!chats.length) newChat(); else renderAll();
 }
@@ -136,13 +138,13 @@ function renderAll() { renderChatList(); renderModelLabel(); renderMessages(); r
 
 function renderChatList() {
   const ul = $('#chatList'); ul.innerHTML = '';
-  chats.forEach(c => {
+  chats.filter(c => c.messages.length).forEach(c => {
     const li = document.createElement('li');
     if (c.id === settings.currentChatId) li.className = 'active';
     const b = document.createElement('button'); b.className = 't'; b.dir = 'auto';
     b.textContent = c.title || t('untitled');
     b.onclick = () => { settings.currentChatId = c.id; persistSettings(); renderAll(); closeDrawer(); };
-    const d = document.createElement('button'); d.className = 'd'; d.textContent = '✕'; d.title = t('del');
+    const d = document.createElement('button'); d.className = 'd'; d.innerHTML = ic('close'); d.title = t('del');
     d.onclick = () => deleteChat(c.id);
     li.append(b, d); ul.append(li);
   });
@@ -158,9 +160,10 @@ function msgEl(m) {
   const wrap = document.createElement('div');
   wrap.className = 'msg ' + m.role + (m.error ? ' error' : '');
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.dir = 'auto';
-  if (m.role === 'user') bubble.textContent = m.content;
+  if (m.role === 'user') { bubble.textContent = m.content; renderAtt(m, bubble); }
   else fillAssistant(bubble, m);
   wrap.append(bubble);
+  if (m.cut) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('truncated'); wrap.append(n); }
   if (m.role === 'assistant' && (m.model || m.usage)) {
     const meta = document.createElement('div'); meta.className = 'meta';
     meta.textContent = [m.model, m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
@@ -180,7 +183,7 @@ function fillAssistant(bubble, m, streaming) {
   bubble.innerHTML = window.renderMarkdown(m.content || '');
   if (streaming && m.content) bubble.classList.add('cursor'); else bubble.classList.remove('cursor');
   bubble.querySelectorAll('pre').forEach(pre => {
-    const b = document.createElement('button'); b.className = 'copy'; b.textContent = t('copy');
+    const b = document.createElement('button'); b.className = 'copy'; b.innerHTML = ic('copy'); b.title = t('copy');
     b.onclick = () => navigator.clipboard?.writeText(pre.querySelector('code').textContent).then(() => toast(t('copied')));
     pre.append(b);
   });
@@ -189,7 +192,7 @@ function fillAssistant(bubble, m, streaming) {
     el.className = 'media';
     if (md.type !== 'image') el.controls = true;
     if (md.type === 'video') el.playsInline = true;
-    const a = document.createElement('a'); a.className = 'dl'; a.textContent = '⤓ ' + t('download');
+    const a = document.createElement('a'); a.className = 'dl'; a.innerHTML = ic('download') + '<span></span>'; a.querySelector('span').textContent = t('download');
     a.download = `${md.type}-${Date.now()}.${md.type === 'image' ? 'png' : md.type === 'audio' ? 'mp3' : 'mp4'}`;
     const set = u => { el.src = u; a.href = u; };
     if (md.url) set(md.url); else mediaURL(md.id).then(u => u ? set(u) : (el.alt = '(missing)'));
@@ -301,7 +304,7 @@ async function checkBalance(k, el, usageLine) {
 
 // ---------- Model catalog: categories, favourites, recommendations ----------
 const CATS = ['fav', 'top', 'all', 'chat', 'reasoning', 'code', 'vision', 'image', 'video', 'tts'];
-const CAT_ICON = { fav: '⭐', top: '🔥', all: '', chat: '💬', reasoning: '🧠', code: '👨‍💻', vision: '👁', image: '🖼', video: '🎬', tts: '🔊' };
+const CAT_ICON = { fav: 'star', top: 'flame', all: 'grid', chat: 'chat', reasoning: 'brain', code: 'code', vision: 'eye', image: 'image', video: 'video', tts: 'audio' };
 // Hand-picked strong / good-value models (Dec 2026 benchmarks), shown under 🔥
 const TOP = {
   'moonshotai/Kimi-K3': 'best', 'deepseek-ai/DeepSeek-V4.1-Flash-1017': 'value', 'deepseek-ai/DeepSeek-V4.1-Flash': 'value',
@@ -355,7 +358,7 @@ function renderChips() {
   const box = $('#catChips'); box.innerHTML = '';
   CATS.forEach(cat => {
     const b = document.createElement('button'); b.className = 'chip-cat' + (cat === modelCat ? ' on' : '');
-    b.textContent = (CAT_ICON[cat] ? CAT_ICON[cat] + ' ' : '') + t('cat_' + cat);
+    b.innerHTML = ic(CAT_ICON[cat]) + '<span></span>'; b.querySelector('span').textContent = t('cat_' + cat);
     b.onclick = () => { modelCat = cat; renderModelList(); };
     box.append(b);
   });
@@ -381,19 +384,19 @@ function renderModelList() {
     list.forEach(m => {
       shown++;
       const row = document.createElement('div'); row.className = 'model-row' + (c && c.keyId === k.id && c.model === m.id ? ' active' : '');
-      const star = document.createElement('button'); star.className = 'star' + (isFav(m.id) ? ' on' : ''); star.textContent = isFav(m.id) ? '★' : '☆';
+      const star = document.createElement('button'); star.className = 'star' + (isFav(m.id) ? ' on' : ''); star.innerHTML = ic('star', isFav(m.id) ? 'filled' : '');
       star.onclick = e => { e.stopPropagation(); toggleFav(m.id); };
       const main = document.createElement('button'); main.className = 'model-item'; main.dir = 'ltr';
       const cats = catsOf(m);
       const bits = [];
-      bits.push(cats.map(x => CAT_ICON[x] || '').join(''));
       if (m.pi != null) bits.push(`${fmtPrice(m.pi)} → ${fmtPrice(m.po)} /1M tok`);
       if (m.ctx) bits.push(fmtCtx(m.ctx) + ' ctx');
-      if (TOP[m.id]) bits.push('🔥 ' + t('top_' + TOP[m.id]));
-      main.innerHTML = '<div class="mid"></div><div class="msub"></div>';
+      if (TOP[m.id]) bits.push(t('top_' + TOP[m.id]));
+      main.innerHTML = '<div class="mid"></div><div class="msub"><span class="cic"></span></div>';
       main.querySelector('.mid').textContent = m.id;
       const sub = main.querySelector('.msub');
-      bits.filter(Boolean).forEach((b, i) => { if (i) sub.append(' · '); const e = document.createElement('bdi'); e.textContent = b; sub.append(e); });
+      sub.querySelector('.cic').innerHTML = (TOP[m.id] ? ic('flame', 'hot') : '') + cats.map(x => CAT_ICON[x] ? ic(CAT_ICON[x]) : '').join('');
+      bits.filter(Boolean).forEach(b => { sub.append(' · '); const e = document.createElement('bdi'); e.textContent = b; sub.append(e); });
       main.onclick = () => pickModel(k.id, m.id);
       row.append(main, star); box.append(row);
     });
@@ -516,19 +519,105 @@ async function generateMedia(kind, k, model, prompt, am, update) {
 }
 
 // ---------- Sending / streaming ----------
+// ---------- Attachments ----------
+let pending = [];   // [{type:'image', name, blob, url} | {type:'file', name, text}]
+const TEXT_EXT = /\.(txt|md|csv|json|xml|html?|css|js|mjs|ts|tsx|jsx|py|java|c|h|cpp|cs|go|rs|php|rb|sh|sql|ya?ml|log|ini|srt|toml|kt|swift)$/i;
+const MAX_TEXT = 120000;
+
+async function resizeImage(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+}
+let pdfjs = null;
+async function pdfText(file) {
+  if (!pdfjs) {
+    pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  }
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = '';
+  for (let i = 1; i <= doc.numPages && out.length < MAX_TEXT; i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    out += `\n[page ${i}]\n` + tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('');
+  }
+  return out;
+}
+async function addFiles(files) {
+  for (const f of files) {
+    try {
+      if (f.type.startsWith('image/')) {
+        const blob = await resizeImage(f);
+        pending.push({ type: 'image', name: f.name, blob, url: URL.createObjectURL(blob) });
+      } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+        toast(t('readingFile'));
+        let text; try { text = await pdfText(f); } catch { toast(t('pdfFail')); continue; }
+        pending.push({ type: 'file', name: f.name, text: text.slice(0, MAX_TEXT) });
+      } else if ((f.type.startsWith('text/') || TEXT_EXT.test(f.name) || f.type === 'application/json') && f.size < 5e6) {
+        pending.push({ type: 'file', name: f.name, text: (await f.text()).slice(0, MAX_TEXT) });
+      } else toast(t('fileTooBig', f.name));
+    } catch { toast(t('fileTooBig', f.name)); }
+  }
+  renderAttachBar();
+}
+function renderAttachBar() {
+  const bar = $('#attachBar'); bar.innerHTML = '';
+  bar.classList.toggle('hidden', !pending.length);
+  pending.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'att';
+    if (p.type === 'image') { const im = document.createElement('img'); im.src = p.url; d.append(im); }
+    else { d.innerHTML = ic('file'); const n = document.createElement('span'); n.textContent = p.name; n.dir = 'ltr'; d.append(n); }
+    const x = document.createElement('button'); x.className = 'x'; x.innerHTML = ic('close');
+    x.onclick = () => { pending.splice(i, 1); renderAttachBar(); };
+    d.append(x); bar.append(d);
+  });
+}
+const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+// user message (+ attachments) -> OpenAI content
+async function toApiContent(m) {
+  if (m.role !== 'user' || !m.att?.length) return m.content;
+  let text = m.content || '';
+  m.att.filter(a => a.type === 'file').forEach(a => { text += `\n\n--- ${a.name} ---\n${a.text}\n--- end of ${a.name} ---`; });
+  const imgs = m.att.filter(a => a.type === 'image');
+  if (!imgs.length) return text;
+  const parts = [{ type: 'text', text: text || ' ' }];
+  for (const a of imgs) { const b = await idb.get(a.id); if (b) parts.push({ type: 'image_url', image_url: { url: await blobToDataURL(b) } }); }
+  return parts;
+}
+function renderAtt(m, bubble) {
+  if (!m.att?.length) return;
+  const box = document.createElement('div'); box.className = 'att-list';
+  m.att.forEach(a => {
+    if (a.type === 'image') { const im = document.createElement('img'); im.className = 'att-img'; mediaURL(a.id).then(u => { if (u) im.src = u; }); im.onclick = () => window.open(im.src, '_blank'); box.append(im); }
+    else { const d = document.createElement('div'); d.className = 'att-file'; d.innerHTML = ic('file'); const n = document.createElement('span'); n.dir = 'ltr'; n.textContent = a.name; d.append(n); box.append(d); }
+  });
+  bubble.prepend(box);
+}
+
 async function send() {
   if (controller) { controller.abort(); return; }
-  const text = $('#input').value.trim(); if (!text) return;
+  const text = $('#input').value.trim(); if (!text && !pending.length) return;
   const c = ensureChat();
   const k = keyById(c.keyId) || settings.keys[0];
   if (!k) { toast(t('needKey')); return go('keys'); }
   if (!c.model) { toast(t('needModel')); return openModelSheet(); }
   c.keyId = k.id;
-  const kind = kindOf(findModel(k.id, c.model));
+  const mInfo = findModel(k.id, c.model);
+  const kind = kindOf(mInfo);
+  if (pending.length && kind !== 'chat') { toast(t('noAttachMedia')); return; }
+  if (pending.some(p => p.type === 'image') && mInfo.in && !mInfo.in.includes('image')) { toast(t('noVision')); return; }
   if (kind === 'video' && !confirm(t('videoConfirm'))) return;
 
-  c.messages.push(kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind });
-  if (!c.title) c.title = text.slice(0, 40);
+  const um = kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind };
+  if (pending.length) {
+    um.att = [];
+    for (const p of pending) um.att.push(p.type === 'image' ? { type: 'image', name: p.name, id: await storeMedia(p.blob) } : { type: 'file', name: p.name, text: p.text });
+    pending.forEach(p => p.url && URL.revokeObjectURL(p.url)); pending = []; renderAttachBar();
+  }
+  c.messages.push(um);
+  if (!c.title) c.title = (text || um.att?.[0]?.name || '').slice(0, 40);
   c.updated = Date.now();
   chats = [c, ...chats.filter(x => x.id !== c.id)];   // move chat to top
   $('#input').value = ''; autosize();
@@ -561,7 +650,8 @@ async function send() {
     } else {
       const prov = PROVIDERS[k.provider];
       // media turns are not sent back to chat models
-      const history = c.messages.slice(0, -1).filter(m => !m.error && !m.kind && m.content).map(m => ({ role: m.role, content: m.content }));
+      const history = [];
+      for (const m of c.messages.slice(0, -1).filter(m => !m.error && !m.kind && (m.content || m.att?.length))) history.push({ role: m.role, content: await toApiContent(m) });
       if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
       const body = { model: c.model, messages: history, stream: true };
       if (settings.maxTokens > 0) body.max_tokens = settings.maxTokens;
@@ -584,6 +674,7 @@ async function send() {
       if (!r.body || ct.includes('application/json')) {
         const j = await r.json(); // non-streaming fallback
         am.content = j.choices?.[0]?.message?.content || '';
+        if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
         if (j.usage) am.usage = j.usage;
       } else {
         const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
@@ -601,6 +692,7 @@ async function send() {
             const d = j.choices?.[0]?.delta || {};
             // reasoning tokens (reasoning_content / reasoning) are intentionally not shown or stored
             if (d.content) am.content += d.content;
+            if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
             if (j.usage) am.usage = j.usage;
             schedule();
           }
@@ -630,7 +722,7 @@ async function send() {
 }
 
 function setSending(on) {
-  const b = $('#btnSend'); b.textContent = on ? '■' : '➤'; b.classList.toggle('stop', on);
+  const b = $('#btnSend'); b.innerHTML = ic(on ? 'stop' : 'send'); b.classList.toggle('stop', on);
 }
 
 // ---------- Views ----------
@@ -701,7 +793,14 @@ function init() {
     Object.values(LS).forEach(k => localStorage.removeItem(k)); idb.clear().catch(() => {}).finally(() => location.reload());
   };
 
-  applyTheme(); ensureChat(); applyLang();
+  document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
+  setSending(false);
+  // every launch starts on a fresh chat; earlier chats stay in history
+  chats = chats.filter(c => c.messages.length); persistChats();
+  settings.currentChatId = null; ensureChat();
+  $('#btnAttach').onclick = () => $('#fileInput').click();
+  $('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+  applyTheme(); applyLang();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const hadController = !!navigator.serviceWorker.controller;

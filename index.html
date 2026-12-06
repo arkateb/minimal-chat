@@ -16,15 +16,20 @@
   <!-- Chat view -->
   <section id="chatView" class="view">
     <header class="bar">
-      <button id="btnMenu" class="icon" aria-label="menu">☰</button>
-      <button id="btnModel" class="chip" aria-label="model"><span id="modelLabel">—</span> ▾</button>
-      <button id="btnNew" class="icon" aria-label="new">＋</button>
+      <button id="btnMenu" class="icon" aria-label="menu" data-ic="menu"></button>
+      <button id="btnModel" class="chip" aria-label="model"><span id="modelLabel">—</span><span data-ic="chevron"></span></button>
+      <button id="btnNew" class="icon" aria-label="new" data-ic="plus"></button>
     </header>
     <main id="messages" class="messages"></main>
     <div id="empty" class="empty"></div>
     <footer class="composer">
-      <textarea id="input" rows="1" dir="auto"></textarea>
-      <button id="btnSend" class="send" aria-label="send">➤</button>
+      <div id="attachBar" class="attach-bar hidden"></div>
+      <div class="composer-row">
+        <button id="btnAttach" class="icon attach" aria-label="attach" data-ic="clip"></button>
+        <input id="fileInput" type="file" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yaml,.yml,.log,.ini,.srt,text/*">
+        <textarea id="input" rows="1" dir="auto"></textarea>
+        <button id="btnSend" class="send" aria-label="send"></button>
+      </div>
     </footer>
   </section>
 
@@ -32,9 +37,9 @@
   <div id="scrim" class="scrim hidden"></div>
   <aside id="drawer" class="drawer">
     <nav class="menu">
-      <button class="menu-item" data-go="settings"><span class="mi">⚙️</span><span data-i18n="settings"></span></button>
-      <button class="menu-item" data-go="keys"><span class="mi">🔑</span><span data-i18n="apiKeys"></span></button>
-      <button class="menu-item" data-go="about"><span class="mi">ℹ️</span><span data-i18n="about"></span></button>
+      <button class="menu-item" data-go="settings"><span class="mi" data-ic="settings"></span><span data-i18n="settings"></span></button>
+      <button class="menu-item" data-go="keys"><span class="mi" data-ic="key"></span><span data-i18n="apiKeys"></span></button>
+      <button class="menu-item" data-go="about"><span class="mi" data-ic="info"></span><span data-i18n="about"></span></button>
     </nav>
     <div class="drawer-head">
       <button id="btnNew2" class="btn wide" data-i18n="newChat"></button>
@@ -48,8 +53,8 @@
     <div class="sheet-card">
       <div class="row">
         <input id="modelSearch" dir="auto" autocomplete="off">
-        <button id="btnRefreshModels" class="icon" title="refresh">⟳</button>
-        <button id="btnCloseSheet" class="icon" title="close">✕</button>
+        <button id="btnRefreshModels" class="icon" title="refresh" data-ic="refresh"></button>
+        <button id="btnCloseSheet" class="icon" title="close" data-ic="close"></button>
       </div>
       <div id="catChips" class="chips"></div>
       <p id="modelMsg" class="muted small"></p>
@@ -61,7 +66,7 @@
   <!-- Settings view -->
   <section id="settingsView" class="view hidden">
     <header class="bar">
-      <button class="icon back" aria-label="back">←</button>
+      <button class="icon back" aria-label="back" data-ic="back"></button>
       <h2>⚙️ <span data-i18n="settings"></span></h2>
       <span class="icon"></span>
     </header>
@@ -95,7 +100,7 @@
   <!-- Keys view -->
   <section id="keysView" class="view hidden">
     <header class="bar">
-      <button class="icon back" aria-label="back">←</button>
+      <button class="icon back" aria-label="back" data-ic="back"></button>
       <h2>🔑 <span data-i18n="apiKeys"></span></h2>
       <span class="icon"></span>
     </header>
@@ -116,7 +121,7 @@
   <!-- About view -->
   <section id="aboutView" class="view hidden">
     <header class="bar">
-      <button class="icon back" aria-label="back">←</button>
+      <button class="icon back" aria-label="back" data-ic="back"></button>
       <h2>ℹ️ <span data-i18n="about"></span></h2>
       <span class="icon"></span>
     </header>
@@ -132,6 +137,7 @@
   </section>
 </div>
 <div id="toast" class="toast hidden"></div>
+<script src="icons.js"></script>
 <script src="md.js"></script>
 <script src="app.js"></script>
 </body>
