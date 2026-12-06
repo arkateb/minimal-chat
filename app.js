@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const BUILD_DATE = '2026-12-06';
 
 // ---------- Providers ----------
@@ -24,7 +24,7 @@ const I18N = {
     phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
     about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
-    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)',
+    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: '💳 موجودی حساب Runcrate برای این مدل کافی نیست. مدل ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا از runcrate.ai اعتبار بخر (حداقل ۱۰ دلار).',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
     apiKey: 'کلید API', save: 'ذخیره', exportChats: 'خروجی گرفتن از گفتگوها (JSON)', wipe: 'پاک کردن همه‌ی داده‌ها',
     privacy: 'کلیدها و گفتگوها فقط روی همین دستگاه ذخیره می‌شوند و کلید فقط به سرور همان سرویس‌دهنده فرستاده می‌شود.',
@@ -44,7 +44,7 @@ const I18N = {
     phImage: 'Describe the image…', phVideo: 'Describe the video…', phTts: 'Text to speak…', videoConfirm: 'Video generation costs more than chat (cents to dollars per clip). Continue?',
     about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
-    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)',
+    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: '💳 Your Runcrate balance is too low for this model. Pick a cheaper model, lower “Max reply length” in Settings, or add credits at runcrate.ai (min $10).',
     apiKeys: 'API keys', addKey: 'Add key', editKey: 'Edit key', provider: 'Provider', label: 'Label', baseUrl: 'Base URL',
     apiKey: 'API key', save: 'Save', exportChats: 'Export chats (JSON)', wipe: 'Delete all data',
     privacy: 'Keys and chats are stored only on this device; a key is only sent to its own provider.',
@@ -63,7 +63,7 @@ const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', us
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [] }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048 }, load(LS.settings, {}));
 if (settings.themeV !== 2) { settings.theme = 'dark'; settings.themeV = 2; } // v1.2: dark is the default
 let chats = load(LS.chats, []);
 let modelCache = load(LS.models, {});   // keyId -> [{id, in, out, feats, ctx, pi, po}]
@@ -564,6 +564,7 @@ async function send() {
       const history = c.messages.slice(0, -1).filter(m => !m.error && !m.kind && m.content).map(m => ({ role: m.role, content: m.content }));
       if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
       const body = { model: c.model, messages: history, stream: true };
+      if (settings.maxTokens > 0) body.max_tokens = settings.maxTokens;
       if (prov.usageOpt) body.stream_options = { include_usage: true };
       if (prov.thinking) body.thinking = { type: settings.thinking ? 'enabled' : 'disabled' }; // DeepSeek thinks by default; send explicit choice
 
@@ -608,7 +609,12 @@ async function send() {
     }
   } catch (e) {
     if (e.name === 'AbortError') am.content += (am.content ? '\n\n' : '') + t('stopped');
-    else { am.error = true; am.content = (am.content ? am.content + '\n\n' : '') + '⚠ ' + (e.message === 'Failed to fetch' ? 'Network/CORS error (Failed to fetch)' : e.message); }
+    else {
+      am.error = true;
+      let msg = '⚠ ' + (e.message === 'Failed to fetch' ? 'Network/CORS error (Failed to fetch)' : e.message);
+      if (/HTTP 402|insufficient|balance|credit|quota/i.test(e.message)) msg += '\n\n' + t('lowBalance');
+      am.content = (am.content ? am.content + '\n\n' : '') + msg;
+    }
   } finally {
     if (raf) cancelAnimationFrame(raf);
     controller = null; setSending(false);
@@ -633,7 +639,7 @@ let currentView = 'chat';
 function setView(name) {
   currentView = name;
   VIEWS.forEach(v => $('#' + v + 'View').classList.toggle('hidden', v !== name));
-  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; }
+  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; }
   if (name === 'keys') { renderKeys(); syncBaseRow(); }
   if (name === 'about') renderAbout();
   if (name === 'chat') renderAll();
@@ -681,6 +687,7 @@ function init() {
   $('#selLang').onchange = e => { settings.lang = e.target.value; persistSettings(); applyLang(); };
   $('#selTheme').onchange = e => { settings.theme = e.target.value; persistSettings(); applyTheme(); };
   $('#inpSystem').onchange = e => { settings.system = e.target.value; persistSettings(); };
+  $('#inpMaxTok').onchange = e => { settings.maxTokens = Math.max(0, parseInt(e.target.value) || 0); persistSettings(); };
   $('#selProvider').onchange = syncBaseRow;
   $('#btnAddKey').onclick = saveKey;
   $('#btnCancelEdit').onclick = resetKeyForm;
