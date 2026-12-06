@@ -1,0 +1,7 @@
+{
+  "appId": "ai.minichat.app",
+  "appName": "Mini Chat AI",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#111111" }
+}

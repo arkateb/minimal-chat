@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const BUILD_DATE = '2026-12-06';
 
 // ---------- Providers ----------

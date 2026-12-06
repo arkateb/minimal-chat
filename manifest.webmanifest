@@ -1,13 +1,13 @@
 {
-  "name": "Minimal Chat",
-  "short_name": "Chat",
+  "name": "Mini Chat AI",
+  "short_name": "Mini Chat AI",
   "description": "Minimal multi-provider AI chat (keys stay on device)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f0f0f",
-  "theme_color": "#0f0f0f",
+  "background_color": "#111111",
+  "theme_color": "#111111",
   "lang": "fa",
   "dir": "auto",
   "icons": [
