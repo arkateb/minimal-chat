@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Minimal multi-provider AI chat">
+<title>Chat</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- Chat view -->
+  <section id="chatView" class="view">
+    <header class="bar">
+      <button id="btnMenu" class="icon" aria-label="menu">☰</button>
+      <button id="btnModel" class="chip" aria-label="model"><span id="modelLabel">—</span> ▾</button>
+      <button id="btnNew" class="icon" aria-label="new">＋</button>
+    </header>
+    <main id="messages" class="messages"></main>
+    <div id="empty" class="empty"></div>
+    <footer class="composer">
+      <textarea id="input" rows="1" dir="auto"></textarea>
+      <button id="btnSend" class="send" aria-label="send">➤</button>
+    </footer>
+  </section>
+
+  <!-- Drawer: chat list -->
+  <div id="scrim" class="scrim hidden"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawer-head">
+      <button id="btnNew2" class="btn wide" data-i18n="newChat"></button>
+    </div>
+    <ul id="chatList" class="chat-list"></ul>
+    <div class="drawer-foot">
+      <button id="btnSettings" class="btn wide ghost" data-i18n="settings"></button>
+    </div>
+  </aside>
+
+  <!-- Model sheet -->
+  <div id="modelSheet" class="sheet hidden">
+    <div class="sheet-card">
+      <h3 data-i18n="model"></h3>
+      <label><span data-i18n="key"></span><select id="selKey"></select></label>
+      <label><span data-i18n="model"></span>
+        <div class="row">
+          <input id="inpModel" list="modelOptions" dir="ltr" autocomplete="off">
+          <button id="btnRefreshModels" class="icon" title="refresh">⟳</button>
+        </div>
+        <datalist id="modelOptions"></datalist>
+      </label>
+      <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
+      <p id="modelMsg" class="muted small"></p>
+      <div class="row end">
+        <button id="btnModelDone" class="btn" data-i18n="done"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings view -->
+  <section id="settingsView" class="view hidden">
+    <header class="bar">
+      <button id="btnBack" class="icon" aria-label="back">←</button>
+      <h2 data-i18n="settings"></h2>
+      <span class="icon"></span>
+    </header>
+    <main class="settings">
+      <div class="group">
+        <label><span data-i18n="language"></span>
+          <select id="selLang"><option value="fa">فارسی</option><option value="en">English</option></select>
+        </label>
+        <label><span data-i18n="theme"></span>
+          <select id="selTheme">
+            <option value="system" data-i18n="themeSystem"></option>
+            <option value="light" data-i18n="themeLight"></option>
+            <option value="dark" data-i18n="themeDark"></option>
+          </select>
+        </label>
+        <label><span data-i18n="systemPrompt"></span>
+          <textarea id="inpSystem" rows="2" dir="auto"></textarea>
+        </label>
+      </div>
+
+      <h3 data-i18n="apiKeys"></h3>
+      <ul id="keyList" class="key-list"></ul>
+
+      <div class="group" id="keyForm">
+        <h4 data-i18n="addKey"></h4>
+        <label><span data-i18n="provider"></span><select id="selProvider"></select></label>
+        <label><span data-i18n="label"></span><input id="inpLabel" dir="auto"></label>
+        <label id="baseRow"><span data-i18n="baseUrl"></span><input id="inpBase" dir="ltr" placeholder="https://example.com/v1"></label>
+        <label><span data-i18n="apiKey"></span><input id="inpKey" type="password" dir="ltr" autocomplete="off"></label>
+        <div class="row end"><button id="btnAddKey" class="btn" data-i18n="save"></button></div>
+      </div>
+
+      <div class="group">
+        <button id="btnExport" class="btn ghost wide" data-i18n="exportChats"></button>
+        <button id="btnWipe" class="btn danger wide" data-i18n="wipe"></button>
+      </div>
+      <p class="muted small" data-i18n="privacy"></p>
+      <p class="muted small center" id="ver"></p>
+    </main>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="md.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
