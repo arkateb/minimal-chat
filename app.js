@@ -1,7 +1,8 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
+const BUILD_DATE = '2026-12-06';
 
 // ---------- Providers ----------
 const PROVIDERS = {
@@ -16,28 +17,30 @@ const PROVIDERS = {
 // ---------- i18n ----------
 const I18N = {
   fa: {
+    about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
     language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
     apiKey: 'کلید API', save: 'ذخیره', exportChats: 'خروجی گرفتن از گفتگوها (JSON)', wipe: 'پاک کردن همه‌ی داده‌ها',
     privacy: 'کلیدها و گفتگوها فقط روی همین دستگاه ذخیره می‌شوند و کلید فقط به سرور همان سرویس‌دهنده فرستاده می‌شود.',
-    placeholder: 'پیام…', emptyNoKey: 'برای شروع، از تنظیمات یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
+    placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
-    confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
+    confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
     needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
   },
   en: {
+    about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
     language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)',
     apiKeys: 'API keys', addKey: 'Add key', editKey: 'Edit key', provider: 'Provider', label: 'Label', baseUrl: 'Base URL',
     apiKey: 'API key', save: 'Save', exportChats: 'Export chats (JSON)', wipe: 'Delete all data',
     privacy: 'Keys and chats are stored only on this device; a key is only sent to its own provider.',
-    placeholder: 'Message…', emptyNoKey: 'Add an API key in Settings to start.', emptyReady: 'What’s on your mind?',
+    placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
-    confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first.', needModel: 'Pick a model.',
+    confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
     needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
@@ -50,7 +53,8 @@ const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', us
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'system', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null }, load(LS.settings, {}));
+if (settings.themeV !== 2) { settings.theme = 'dark'; settings.themeV = 2; } // v1.2: dark is the default
 let chats = load(LS.chats, []);
 let modelCache = load(LS.models, {});   // keyId -> [model ids]
 let usage = load(LS.usage, {});         // keyId -> {prompt, completion, requests}
@@ -86,8 +90,8 @@ function applyLang() {
   document.documentElement.dir = fa ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('#input').placeholder = t('placeholder');
-  $('#btnBack').textContent = fa ? '→' : '←';
-  $('#ver').textContent = 'v' + VERSION;
+  document.querySelectorAll('.back').forEach(b => b.textContent = fa ? '→' : '←');
+  if (currentView === 'about') renderAbout();
   renderAll();
 }
 
@@ -212,7 +216,7 @@ function renderKeys() {
 function startEditKey(k) {
   editingKeyId = k.id;
   $('#selProvider').value = k.provider; $('#inpLabel').value = k.label; $('#inpBase').value = k.base || ''; $('#inpKey').value = k.key;
-  document.querySelector('#keyForm h4').textContent = t('editKey'); syncBaseRow();
+  document.querySelector('#keyForm h4').textContent = t('editKey'); $('#btnCancelEdit').classList.remove('hidden'); syncBaseRow();
   $('#keyForm').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -227,10 +231,14 @@ function saveKey() {
     if (!settings.lastKeyId) { settings.lastKeyId = k.id; settings.lastModel = PROVIDERS[provider].models[0] || ''; }
     const c = curChat(); if (c && !c.keyId) { c.keyId = k.id; c.model = c.model || PROVIDERS[provider].models[0] || ''; persistChats(); }
   }
+  resetKeyForm();
+  persistSettings(); renderAll(); toast(t('saved'));
+}
+function resetKeyForm() {
   editingKeyId = null;
   ['#inpLabel', '#inpKey', '#inpBase'].forEach(s => $(s).value = '');
   document.querySelector('#keyForm h4').textContent = t('addKey');
-  persistSettings(); renderAll(); toast(t('saved'));
+  $('#btnCancelEdit').classList.add('hidden');
 }
 
 async function checkBalance(k, el, usageLine) {
@@ -264,37 +272,54 @@ async function checkBalance(k, el, usageLine) {
   } catch (e) { el.textContent = '⚠ ' + e.message + '\n' + usageLine; }
 }
 
-// ---------- Model sheet ----------
+// ---------- Model sheet (models from all keys, grouped by key) ----------
 function openModelSheet() {
-  const c = ensureChat();
-  const sel = $('#selKey'); sel.innerHTML = '';
-  settings.keys.forEach(k => { const o = document.createElement('option'); o.value = k.id; o.textContent = `${k.label || PROVIDERS[k.provider].name} (${PROVIDERS[k.provider].name})`; sel.append(o); });
-  if (!settings.keys.length) { toast(t('needKey')); return showSettings(); }
-  sel.value = keyById(c.keyId) ? c.keyId : settings.keys[0].id;
-  $('#inpModel').value = c.model || '';
-  $('#chkThinking').checked = !!settings.thinking;
+  if (!settings.keys.length) { toast(t('needKey')); return; }   // no key → nothing to pick
+  ensureChat();
+  $('#modelSearch').value = ''; $('#modelSearch').placeholder = t('search');
   $('#modelMsg').textContent = '';
-  onKeyChange(false);
+  $('#chkThinking').checked = !!settings.thinking;
+  $('#thinkRow').classList.toggle('hidden', !settings.keys.some(k => PROVIDERS[k.provider].thinking));
+  renderModelList();
   $('#modelSheet').classList.remove('hidden');
+  settings.keys.forEach(k => { if (!modelCache[k.id]) fetchModels(k); });
 }
 
-function onKeyChange(resetModel) {
-  const k = keyById($('#selKey').value); if (!k) return;
-  $('#thinkRow').classList.toggle('hidden', !PROVIDERS[k.provider].thinking);
-  fillModelOptions(k);
-  if (resetModel) $('#inpModel').value = (modelCache[k.id] || PROVIDERS[k.provider].models)[0] || '';
-  if (!modelCache[k.id]) fetchModels(k, true);
+function modelsFor(k) { return [...new Set([...(PROVIDERS[k.provider].models), ...(modelCache[k.id] || [])])]; }
+
+function renderModelList() {
+  const c = curChat(); const q = $('#modelSearch').value.trim().toLowerCase();
+  const box = $('#modelList'); box.innerHTML = '';
+  let total = 0;
+  settings.keys.forEach(k => {
+    const list = modelsFor(k).filter(m => !q || m.toLowerCase().includes(q));
+    const head = document.createElement('div'); head.className = 'model-group';
+    const pn = PROVIDERS[k.provider].name; head.textContent = `${k.label && k.label !== pn ? k.label + ' · ' + pn : pn} (${list.length})`;
+    box.append(head);
+    list.forEach(m => {
+      total++;
+      const b = document.createElement('button'); b.className = 'model-item' + (c && c.keyId === k.id && c.model === m ? ' active' : '');
+      b.textContent = m; b.dir = 'ltr';
+      b.onclick = () => pickModel(k.id, m);
+      box.append(b);
+    });
+    if (q && !modelsFor(k).includes($('#modelSearch').value.trim())) {
+      const raw = $('#modelSearch').value.trim();
+      const b = document.createElement('button'); b.className = 'model-item custom'; b.dir = 'auto';
+      b.textContent = t('useModel', raw); b.onclick = () => pickModel(k.id, raw); box.append(b);
+    }
+  });
+  if (!total && !q) $('#modelMsg').textContent = t('loading');
 }
 
-function fillModelOptions(k) {
-  const dl = $('#modelOptions'); dl.innerHTML = '';
-  const list = [...new Set([...(PROVIDERS[k.provider].models), ...(modelCache[k.id] || [])])];
-  list.forEach(m => { const o = document.createElement('option'); o.value = m; dl.append(o); });
+function pickModel(keyId, model) {
+  const c = ensureChat();
+  c.keyId = keyId; c.model = model; settings.lastKeyId = keyId; settings.lastModel = model;
+  persistChats(); persistSettings(); renderModelLabel(); closeModelSheet();
 }
 
-async function fetchModels(k, quiet) {
-  const msg = $('#modelMsg');
-  if (!quiet) msg.textContent = t('loading');
+async function fetchModels(k, verbose) {
+  if (verbose) $('#modelMsg').textContent = t('loading');
   try {
     const r = await fetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
     if (!r.ok) throw new Error(r.status);
@@ -302,20 +327,18 @@ async function fetchModels(k, quiet) {
     const ids = (j.data || j.models || []).map(m => (m.id || m.name || '').replace(/^models\//, '')).filter(Boolean).sort();
     if (!ids.length) throw new Error('empty');
     modelCache[k.id] = ids; save(LS.models, modelCache);
-    if ($('#selKey').value === k.id) { fillModelOptions(k); msg.textContent = t('modelsLoaded', ids.length); }
+    $('#modelMsg').textContent = '';
   } catch (e) {
-    if ($('#selKey').value === k.id) msg.textContent = t('modelsFail') + ' (' + e.message + ')';
+    $('#modelMsg').textContent = `${k.label || PROVIDERS[k.provider].name}: ${t('modelsFail')} (${e.message})`;
   }
+  if (!$('#modelSheet').classList.contains('hidden')) renderModelList();
 }
 
 function closeModelSheet() {
-  const c = ensureChat();
-  const keyId = $('#selKey').value, model = $('#inpModel').value.trim();
-  if (keyId) { c.keyId = keyId; c.model = model; settings.lastKeyId = keyId; settings.lastModel = model; }
-  settings.thinking = $('#chkThinking').checked;
-  persistChats(); persistSettings(); renderModelLabel();
+  settings.thinking = $('#chkThinking').checked; persistSettings();
   $('#modelSheet').classList.add('hidden');
 }
+
 
 // ---------- Sending / streaming ----------
 async function send() {
@@ -323,7 +346,7 @@ async function send() {
   const text = $('#input').value.trim(); if (!text) return;
   const c = ensureChat();
   const k = keyById(c.keyId) || settings.keys[0];
-  if (!k) { toast(t('needKey')); return showSettings(); }
+  if (!k) { toast(t('needKey')); return go('keys'); }
   if (!c.model) { toast(t('needModel')); return openModelSheet(); }
   c.keyId = k.id;
 
@@ -420,16 +443,34 @@ function setSending(on) {
 }
 
 // ---------- Views ----------
-function showSettings() {
-  closeDrawer();
-  $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system;
-  $('#chatView').classList.add('hidden'); $('#settingsView').classList.remove('hidden');
-  renderKeys(); syncBaseRow();
-  history.pushState({ v: 'settings' }, '');
+const VIEWS = ['chat', 'settings', 'keys', 'about'];
+let currentView = 'chat';
+function setView(name) {
+  currentView = name;
+  VIEWS.forEach(v => $('#' + v + 'View').classList.toggle('hidden', v !== name));
+  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; }
+  if (name === 'keys') { renderKeys(); syncBaseRow(); }
+  if (name === 'about') renderAbout();
+  if (name === 'chat') renderAll();
 }
-function showChat() { $('#settingsView').classList.add('hidden'); $('#chatView').classList.remove('hidden'); renderAll(); }
+function go(name) { closeDrawer(); if (name !== 'chat') { history.pushState({ v: name }, ''); } setView(name); }
 function openDrawer() { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); }
 function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); }
+
+function renderAbout() {
+  const bytes = Object.values(LS).reduce((n, k) => n + (localStorage.getItem(k) || '').length * 2, 0);
+  const rows = [
+    [t('version'), VERSION],
+    [t('build'), BUILD_DATE],
+    [t('providers'), Object.values(PROVIDERS).map(p => p.name.replace(/ \(.*\)/, '')).join(settings.lang === 'fa' ? '، ' : ', ')],
+    [t('keysCount'), settings.keys.length],
+    [t('chatsCount'), chats.length],
+    [t('storage'), (bytes / 1024).toFixed(1) + ' KB'],
+    [t('platform'), window.Capacitor ? 'Android (APK)' : (matchMedia('(display-mode: standalone)').matches ? 'PWA (installed)' : 'Browser')],
+    [t('source'), '<a href="https://github.com/arkateb/minimal-chat" target="_blank" rel="noopener">github.com/arkateb/minimal-chat</a>'],
+  ];
+  $('#aboutTable').innerHTML = rows.map(([a, b]) => `<tr><td class="muted">${a}</td><td dir="auto">${b}</td></tr>`).join('');
+}
 
 function autosize() { const el = $('#input'); el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, window.innerHeight * 0.4) + 'px'; }
 
@@ -438,18 +479,17 @@ function init() {
   renderProviderSelect();
   $('#btnMenu').onclick = openDrawer; $('#scrim').onclick = closeDrawer;
   $('#btnNew').onclick = newChat; $('#btnNew2').onclick = newChat;
-  $('#btnSettings').onclick = showSettings;
-  $('#btnBack').onclick = () => history.back();
-  window.addEventListener('popstate', () => { if (!$('#settingsView').classList.contains('hidden')) showChat(); });
+  document.querySelectorAll('.menu-item').forEach(b => b.onclick = () => go(b.dataset.go));
+  document.querySelectorAll('.back').forEach(b => b.onclick = () => history.back());
+  window.addEventListener('popstate', () => { if (currentView !== 'chat') setView('chat'); });
   $('#btnModel').onclick = openModelSheet;
-  $('#btnModelDone').onclick = closeModelSheet;
   $('#modelSheet').onclick = e => { if (e.target.id === 'modelSheet') closeModelSheet(); };
-  $('#selKey').onchange = () => onKeyChange(true);
-  $('#btnRefreshModels').onclick = () => { const k = keyById($('#selKey').value); if (k) fetchModels(k, false); };
+  $('#modelSearch').addEventListener('input', renderModelList);
+  $('#btnRefreshModels').onclick = () => settings.keys.forEach(k => fetchModels(k, true));
+  $('#chkThinking').onchange = e => { settings.thinking = e.target.checked; persistSettings(); };
   $('#btnSend').onclick = send;
   $('#input').addEventListener('input', autosize);
   $('#input').addEventListener('keydown', e => {
-    // Enter sends on desktop; on touch devices Enter is a newline.
     if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); send(); }
   });
   $('#selLang').onchange = e => { settings.lang = e.target.value; persistSettings(); applyLang(); };
@@ -457,6 +497,7 @@ function init() {
   $('#inpSystem').onchange = e => { settings.system = e.target.value; persistSettings(); };
   $('#selProvider').onchange = syncBaseRow;
   $('#btnAddKey').onclick = saveKey;
+  $('#btnCancelEdit').onclick = resetKeyForm;
   $('#btnExport').onclick = () => {
     const blob = new Blob([JSON.stringify(chats, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chats-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
@@ -470,6 +511,8 @@ function init() {
   applyTheme(); ensureChat(); applyLang();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 }

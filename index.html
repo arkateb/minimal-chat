@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0f0f0f">
 <meta name="description" content="Minimal multi-provider AI chat">
 <title>Chat</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,80 +28,100 @@
     </footer>
   </section>
 
-  <!-- Drawer: chat list -->
+  <!-- Drawer: menu + chat list -->
   <div id="scrim" class="scrim hidden"></div>
   <aside id="drawer" class="drawer">
+    <nav class="menu">
+      <button class="menu-item" data-go="settings"><span class="mi">⚙️</span><span data-i18n="settings"></span></button>
+      <button class="menu-item" data-go="keys"><span class="mi">🔑</span><span data-i18n="apiKeys"></span></button>
+      <button class="menu-item" data-go="about"><span class="mi">ℹ️</span><span data-i18n="about"></span></button>
+    </nav>
     <div class="drawer-head">
       <button id="btnNew2" class="btn wide" data-i18n="newChat"></button>
+      <div class="list-title muted small" data-i18n="history"></div>
     </div>
     <ul id="chatList" class="chat-list"></ul>
-    <div class="drawer-foot">
-      <button id="btnSettings" class="btn wide ghost" data-i18n="settings"></button>
-    </div>
   </aside>
 
   <!-- Model sheet -->
   <div id="modelSheet" class="sheet hidden">
     <div class="sheet-card">
-      <h3 data-i18n="model"></h3>
-      <label><span data-i18n="key"></span><select id="selKey"></select></label>
-      <label><span data-i18n="model"></span>
-        <div class="row">
-          <input id="inpModel" list="modelOptions" dir="ltr" autocomplete="off">
-          <button id="btnRefreshModels" class="icon" title="refresh">⟳</button>
-        </div>
-        <datalist id="modelOptions"></datalist>
-      </label>
-      <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
-      <p id="modelMsg" class="muted small"></p>
-      <div class="row end">
-        <button id="btnModelDone" class="btn" data-i18n="done"></button>
+      <div class="row">
+        <input id="modelSearch" dir="ltr" autocomplete="off">
+        <button id="btnRefreshModels" class="icon" title="refresh">⟳</button>
       </div>
+      <p id="modelMsg" class="muted small"></p>
+      <div id="modelList" class="model-list"></div>
+      <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
     </div>
   </div>
 
   <!-- Settings view -->
   <section id="settingsView" class="view hidden">
     <header class="bar">
-      <button id="btnBack" class="icon" aria-label="back">←</button>
-      <h2 data-i18n="settings"></h2>
+      <button class="icon back" aria-label="back">←</button>
+      <h2>⚙️ <span data-i18n="settings"></span></h2>
       <span class="icon"></span>
     </header>
-    <main class="settings">
+    <main class="page">
       <div class="group">
         <label><span data-i18n="language"></span>
           <select id="selLang"><option value="fa">فارسی</option><option value="en">English</option></select>
         </label>
         <label><span data-i18n="theme"></span>
           <select id="selTheme">
-            <option value="system" data-i18n="themeSystem"></option>
-            <option value="light" data-i18n="themeLight"></option>
             <option value="dark" data-i18n="themeDark"></option>
+            <option value="light" data-i18n="themeLight"></option>
+            <option value="system" data-i18n="themeSystem"></option>
           </select>
         </label>
         <label><span data-i18n="systemPrompt"></span>
-          <textarea id="inpSystem" rows="2" dir="auto"></textarea>
+          <textarea id="inpSystem" rows="3" dir="auto"></textarea>
         </label>
       </div>
+      <div class="group">
+        <button id="btnExport" class="btn ghost wide" data-i18n="exportChats"></button>
+        <button id="btnWipe" class="btn danger wide" data-i18n="wipe"></button>
+      </div>
+    </main>
+  </section>
 
-      <h3 data-i18n="apiKeys"></h3>
+  <!-- Keys view -->
+  <section id="keysView" class="view hidden">
+    <header class="bar">
+      <button class="icon back" aria-label="back">←</button>
+      <h2>🔑 <span data-i18n="apiKeys"></span></h2>
+      <span class="icon"></span>
+    </header>
+    <main class="page">
       <ul id="keyList" class="key-list"></ul>
-
       <div class="group" id="keyForm">
         <h4 data-i18n="addKey"></h4>
         <label><span data-i18n="provider"></span><select id="selProvider"></select></label>
         <label><span data-i18n="label"></span><input id="inpLabel" dir="auto"></label>
         <label id="baseRow"><span data-i18n="baseUrl"></span><input id="inpBase" dir="ltr" placeholder="https://example.com/v1"></label>
         <label><span data-i18n="apiKey"></span><input id="inpKey" type="password" dir="ltr" autocomplete="off"></label>
-        <div class="row end"><button id="btnAddKey" class="btn" data-i18n="save"></button></div>
-      </div>
-
-      <div class="group">
-        <button id="btnExport" class="btn ghost wide" data-i18n="exportChats"></button>
-        <button id="btnWipe" class="btn danger wide" data-i18n="wipe"></button>
+        <div class="row end"><button id="btnCancelEdit" class="btn ghost hidden" data-i18n="cancel"></button><button id="btnAddKey" class="btn" data-i18n="save"></button></div>
       </div>
       <p class="muted small" data-i18n="privacy"></p>
-      <p class="muted small center" id="ver"></p>
+    </main>
+  </section>
+
+  <!-- About view -->
+  <section id="aboutView" class="view hidden">
+    <header class="bar">
+      <button class="icon back" aria-label="back">←</button>
+      <h2>ℹ️ <span data-i18n="about"></span></h2>
+      <span class="icon"></span>
+    </header>
+    <main class="page">
+      <div class="about-head">
+        <img src="icon-192.png" alt="" width="72" height="72">
+        <h3>Minimal Chat</h3>
+        <p class="muted" data-i18n="aboutDesc"></p>
+      </div>
+      <div class="group"><table class="info" id="aboutTable"></table></div>
+      <p class="muted small center" data-i18n="privacy"></p>
     </main>
   </section>
 </div>
