@@ -47,9 +47,11 @@
   <div id="modelSheet" class="sheet hidden">
     <div class="sheet-card">
       <div class="row">
-        <input id="modelSearch" dir="ltr" autocomplete="off">
+        <input id="modelSearch" dir="auto" autocomplete="off">
         <button id="btnRefreshModels" class="icon" title="refresh">⟳</button>
+        <button id="btnCloseSheet" class="icon" title="close">✕</button>
       </div>
+      <div id="catChips" class="chips"></div>
       <p id="modelMsg" class="muted small"></p>
       <div id="modelList" class="model-list"></div>
       <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>

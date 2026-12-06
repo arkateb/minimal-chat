@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const BUILD_DATE = '2026-12-06';
 
 // ---------- Providers ----------
@@ -17,6 +17,11 @@ const PROVIDERS = {
 // ---------- i18n ----------
 const I18N = {
   fa: {
+    cat_fav: 'ستاره‌دار', cat_top: 'پیشنهادی', cat_all: 'همه', cat_chat: 'چت', cat_reasoning: 'استدلال', cat_code: 'کدنویسی', cat_vision: 'تصویر‌خوان', cat_image: 'ساخت تصویر', cat_video: 'ساخت ویدیو', cat_tts: 'متن به صدا',
+    top_best: 'قوی‌ترین', top_value: 'بهترین نسبت قیمت', top_strong: 'قوی', top_fast: 'سریع و ارزان', top_code: 'کد', top_image: 'تصویر باکیفیت', top_imgtext: 'متن داخل تصویر', top_cheap: 'ارزان', top_video: 'ویدیو', top_tts: 'صدا',
+    noFavs: 'هنوز مدلی ستاره نزدی؛ کنار هر مدل ☆ را بزن.', noneInCat: 'مدلی در این دسته نیست.', thinkingNow: 'مدل در حال فکر کردن…', writing: 'در حال نوشتن…',
+    makingImage: 'در حال ساخت تصویر…', makingVideo: 'در حال ساخت ویدیو (چند دقیقه)…', makingAudio: 'در حال ساخت صدا…', download: 'دانلود',
+    phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
     about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
     language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)',
@@ -32,6 +37,11 @@ const I18N = {
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
   },
   en: {
+    cat_fav: 'Starred', cat_top: 'Recommended', cat_all: 'All', cat_chat: 'Chat', cat_reasoning: 'Reasoning', cat_code: 'Code', cat_vision: 'Vision', cat_image: 'Image', cat_video: 'Video', cat_tts: 'Speech',
+    top_best: 'strongest', top_value: 'best value', top_strong: 'strong', top_fast: 'fast & cheap', top_code: 'code', top_image: 'high quality', top_imgtext: 'text in images', top_cheap: 'cheap', top_video: 'video', top_tts: 'voice',
+    noFavs: 'No starred models yet — tap ☆ next to a model.', noneInCat: 'No models in this category.', thinkingNow: 'Model is thinking…', writing: 'Writing…',
+    makingImage: 'Generating image…', makingVideo: 'Generating video (a few minutes)…', makingAudio: 'Generating audio…', download: 'Download',
+    phImage: 'Describe the image…', phVideo: 'Describe the video…', phTts: 'Text to speak…', videoConfirm: 'Video generation costs more than chat (cents to dollars per clip). Continue?',
     about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
     language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)',
@@ -53,10 +63,10 @@ const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', us
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [] }, load(LS.settings, {}));
 if (settings.themeV !== 2) { settings.theme = 'dark'; settings.themeV = 2; } // v1.2: dark is the default
 let chats = load(LS.chats, []);
-let modelCache = load(LS.models, {});   // keyId -> [model ids]
+let modelCache = load(LS.models, {});   // keyId -> [{id, in, out, feats, ctx, pi, po}]
 let usage = load(LS.usage, {});         // keyId -> {prompt, completion, requests}
 let editingKeyId = null;
 let controller = null;
@@ -113,6 +123,8 @@ function ensureChat() {
 
 function deleteChat(id) {
   if (!confirm(t('confirmDel'))) return;
+  const dead = chats.find(c => c.id === id);
+  (dead?.messages || []).forEach(m => (m.media || []).forEach(md => md.id && idb.del(md.id).catch(() => {})));
   chats = chats.filter(c => c.id !== id);
   if (settings.currentChatId === id) settings.currentChatId = chats[0]?.id || null;
   persistChats(); persistSettings();
@@ -139,6 +151,7 @@ function renderChatList() {
 function renderModelLabel() {
   const c = curChat(); const k = c && keyById(c.keyId);
   $('#modelLabel').textContent = k ? `${c.model || '?'} · ${k.label || PROVIDERS[k.provider].name}` : t('model');
+  $('#input').placeholder = k && c.model ? placeholderFor(findModel(k.id, c.model)) : t('placeholder');
 }
 
 function msgEl(m) {
@@ -156,19 +169,33 @@ function msgEl(m) {
   return wrap;
 }
 
+// status row under a pending answer: spinner + caption (thinking / making image …)
+function statusEl(text) {
+  const d = document.createElement('div'); d.className = 'status';
+  d.innerHTML = '<span class="spin"></span><span class="cap"></span>';
+  d.querySelector('.cap').textContent = text; return d;
+}
+
 function fillAssistant(bubble, m, streaming) {
-  let html = '';
-  if (m.reasoning) {
-    html += `<details class="think"${streaming && !m.content ? ' open' : ''}><summary>💭 ${t('reasoning')}</summary><div dir="auto"></div></details>`;
-  }
-  html += window.renderMarkdown(m.content || '');
-  bubble.innerHTML = html;
-  if (m.reasoning) bubble.querySelector('.think div').textContent = m.reasoning;
-  if (streaming) bubble.classList.add('cursor'); else bubble.classList.remove('cursor');
+  bubble.innerHTML = window.renderMarkdown(m.content || '');
+  if (streaming && m.content) bubble.classList.add('cursor'); else bubble.classList.remove('cursor');
   bubble.querySelectorAll('pre').forEach(pre => {
     const b = document.createElement('button'); b.className = 'copy'; b.textContent = t('copy');
     b.onclick = () => navigator.clipboard?.writeText(pre.querySelector('code').textContent).then(() => toast(t('copied')));
     pre.append(b);
+  });
+  (m.media || []).forEach(md => {
+    const el = document.createElement(md.type === 'image' ? 'img' : md.type);
+    el.className = 'media';
+    if (md.type !== 'image') el.controls = true;
+    if (md.type === 'video') el.playsInline = true;
+    const a = document.createElement('a'); a.className = 'dl'; a.textContent = '⤓ ' + t('download');
+    a.download = `${md.type}-${Date.now()}.${md.type === 'image' ? 'png' : md.type === 'audio' ? 'mp3' : 'mp4'}`;
+    const set = u => { el.src = u; a.href = u; };
+    if (md.url) set(md.url); else mediaURL(md.id).then(u => u ? set(u) : (el.alt = '(missing)'));
+    if (md.type === 'image') el.onclick = () => window.open(el.src, '_blank');
+    const box = document.createElement('div'); box.className = 'media-box'; box.append(el, a);
+    bubble.append(box);
   });
 }
 
@@ -272,7 +299,45 @@ async function checkBalance(k, el, usageLine) {
   } catch (e) { el.textContent = '⚠ ' + e.message + '\n' + usageLine; }
 }
 
-// ---------- Model sheet (models from all keys, grouped by key) ----------
+// ---------- Model catalog: categories, favourites, recommendations ----------
+const CATS = ['fav', 'top', 'all', 'chat', 'reasoning', 'code', 'vision', 'image', 'video', 'tts'];
+const CAT_ICON = { fav: '⭐', top: '🔥', all: '', chat: '💬', reasoning: '🧠', code: '👨‍💻', vision: '👁', image: '🖼', video: '🎬', tts: '🔊' };
+// Hand-picked strong / good-value models (Dec 2026 benchmarks), shown under 🔥
+const TOP = {
+  'moonshotai/Kimi-K3': 'best', 'deepseek-ai/DeepSeek-V4.1-Flash-1017': 'value', 'deepseek-ai/DeepSeek-V4.1-Flash': 'value',
+  'zai-org/GLM-5.3': 'strong', 'XiaomiMiMo/MiMo-V2.6-Pro': 'value', 'Qwen/Qwen3.8-Flash': 'fast', 'MiniMaxAI/minimax-m3-1-flash': 'fast',
+  'Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo': 'code', 'mistralai/devstral-2-123b': 'code',
+  'black-forest-labs/FLUX.2-max': 'image', 'openai/gpt-image-2': 'image', 'ideogram/ideogram-3.0': 'imgtext', 'ByteDance/Seedream-4.5': 'image', 'black-forest-labs/FLUX.1-schnell': 'cheap',
+  'google/veo-3.0-audio': 'video', 'kuaishou/kling-v3-video': 'video',
+  'hexgrad/Kokoro-82M': 'tts',
+};
+const asObj = m => typeof m === 'string' ? { id: m } : m;
+function modelsFor(k) {
+  const seen = new Map();
+  [...(PROVIDERS[k.provider].models.map(id => ({ id }))), ...((modelCache[k.id] || []).map(asObj))].forEach(m => seen.set(m.id, Object.assign(seen.get(m.id) || {}, m)));
+  return [...seen.values()];
+}
+function catsOf(m) {
+  const out = m.out || [], inp = m.in || [];
+  if (out.includes('image')) return ['image'];
+  if (out.includes('video')) return ['video'];
+  if (out.includes('audio')) return ['tts'];
+  if (out.includes('embeddings')) return ['embed'];
+  if (inp.includes('audio')) return ['asr'];
+  const c = ['chat'];
+  if ((m.feats || []).includes('reasoning')) c.push('reasoning');
+  if (/coder|devstral|codestral|codex/i.test(m.id)) c.push('code');
+  if (inp.includes('image')) c.push('vision');
+  return c;
+}
+const kindOf = m => { const c = catsOf(m)[0]; return ['image', 'video', 'tts'].includes(c) ? c : 'chat'; };
+function findModel(keyId, id) { const k = keyById(keyId); return (k && modelsFor(k).find(m => m.id === id)) || { id }; }
+const isFav = id => settings.favs.includes(id);
+function toggleFav(id) { settings.favs = isFav(id) ? settings.favs.filter(x => x !== id) : [...settings.favs, id]; persistSettings(); renderModelList(); }
+const fmtPrice = v => v == null ? '' : '$' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace(/0+$/, '').replace(/\.$/, '');
+const fmtCtx = n => !n ? '' : n >= 1e6 ? Math.round(n / 1e6) + 'M' : Math.round(n / 1e3) + 'K';
+
+let modelCat = null;
 function openModelSheet() {
   if (!settings.keys.length) { toast(t('needKey')); return; }   // no key → nothing to pick
   ensureChat();
@@ -280,43 +345,76 @@ function openModelSheet() {
   $('#modelMsg').textContent = '';
   $('#chkThinking').checked = !!settings.thinking;
   $('#thinkRow').classList.toggle('hidden', !settings.keys.some(k => PROVIDERS[k.provider].thinking));
+  if (!modelCat) modelCat = settings.favs.length ? 'fav' : (settings.keys.some(k => k.provider === 'runcrate') ? 'top' : 'all');
   renderModelList();
   $('#modelSheet').classList.remove('hidden');
-  settings.keys.forEach(k => { if (!modelCache[k.id]) fetchModels(k); });
+  settings.keys.forEach(k => { const c = modelCache[k.id]; if (!c || (c.length && typeof c[0] === 'string' && k.provider === 'runcrate')) fetchModels(k); });
 }
 
-function modelsFor(k) { return [...new Set([...(PROVIDERS[k.provider].models), ...(modelCache[k.id] || [])])]; }
+function renderChips() {
+  const box = $('#catChips'); box.innerHTML = '';
+  CATS.forEach(cat => {
+    const b = document.createElement('button'); b.className = 'chip-cat' + (cat === modelCat ? ' on' : '');
+    b.textContent = (CAT_ICON[cat] ? CAT_ICON[cat] + ' ' : '') + t('cat_' + cat);
+    b.onclick = () => { modelCat = cat; renderModelList(); };
+    box.append(b);
+  });
+}
 
 function renderModelList() {
-  const c = curChat(); const q = $('#modelSearch').value.trim().toLowerCase();
+  renderChips();
+  const c = curChat(); const raw = $('#modelSearch').value.trim(); const q = raw.toLowerCase();
   const box = $('#modelList'); box.innerHTML = '';
-  let total = 0;
+  let shown = 0;
   settings.keys.forEach(k => {
-    const list = modelsFor(k).filter(m => !q || m.toLowerCase().includes(q));
+    let list = modelsFor(k).filter(m => !['embed', 'asr'].includes(catsOf(m)[0]));
+    if (q) list = list.filter(m => m.id.toLowerCase().includes(q));
+    else if (modelCat === 'fav') list = list.filter(m => isFav(m.id));
+    else if (modelCat === 'top') list = list.filter(m => TOP[m.id]);
+    else if (modelCat !== 'all') list = list.filter(m => catsOf(m).includes(modelCat));
+    list.sort((a, b) => (isFav(b.id) - isFav(a.id)) || (modelCat === 'top' ? Object.keys(TOP).indexOf(a.id) - Object.keys(TOP).indexOf(b.id) : a.id.localeCompare(b.id)));
+    if (!list.length && !(q && !modelsFor(k).some(m => m.id === raw))) return;
+    const pn = PROVIDERS[k.provider].name;
     const head = document.createElement('div'); head.className = 'model-group';
-    const pn = PROVIDERS[k.provider].name; head.textContent = `${k.label && k.label !== pn ? k.label + ' · ' + pn : pn} (${list.length})`;
+    head.textContent = `${k.label && k.label !== pn ? k.label + ' · ' + pn : pn} (${list.length})`;
     box.append(head);
     list.forEach(m => {
-      total++;
-      const b = document.createElement('button'); b.className = 'model-item' + (c && c.keyId === k.id && c.model === m ? ' active' : '');
-      b.textContent = m; b.dir = 'ltr';
-      b.onclick = () => pickModel(k.id, m);
-      box.append(b);
+      shown++;
+      const row = document.createElement('div'); row.className = 'model-row' + (c && c.keyId === k.id && c.model === m.id ? ' active' : '');
+      const star = document.createElement('button'); star.className = 'star' + (isFav(m.id) ? ' on' : ''); star.textContent = isFav(m.id) ? '★' : '☆';
+      star.onclick = e => { e.stopPropagation(); toggleFav(m.id); };
+      const main = document.createElement('button'); main.className = 'model-item'; main.dir = 'ltr';
+      const cats = catsOf(m);
+      const bits = [];
+      bits.push(cats.map(x => CAT_ICON[x] || '').join(''));
+      if (m.pi != null) bits.push(`${fmtPrice(m.pi)} → ${fmtPrice(m.po)} /1M tok`);
+      if (m.ctx) bits.push(fmtCtx(m.ctx) + ' ctx');
+      if (TOP[m.id]) bits.push('🔥 ' + t('top_' + TOP[m.id]));
+      main.innerHTML = '<div class="mid"></div><div class="msub"></div>';
+      main.querySelector('.mid').textContent = m.id;
+      const sub = main.querySelector('.msub');
+      bits.filter(Boolean).forEach((b, i) => { if (i) sub.append(' · '); const e = document.createElement('bdi'); e.textContent = b; sub.append(e); });
+      main.onclick = () => pickModel(k.id, m.id);
+      row.append(main, star); box.append(row);
     });
-    if (q && !modelsFor(k).includes($('#modelSearch').value.trim())) {
-      const raw = $('#modelSearch').value.trim();
+    if (q && !modelsFor(k).some(m => m.id === raw)) {
       const b = document.createElement('button'); b.className = 'model-item custom'; b.dir = 'auto';
       b.textContent = t('useModel', raw); b.onclick = () => pickModel(k.id, raw); box.append(b);
     }
   });
-  if (!total && !q) $('#modelMsg').textContent = t('loading');
+  if (!shown && !q) {
+    const p = document.createElement('p'); p.className = 'muted small center';
+    p.textContent = modelCat === 'fav' ? t('noFavs') : t('noneInCat'); box.append(p);
+  }
 }
 
 function pickModel(keyId, model) {
   const c = ensureChat();
   c.keyId = keyId; c.model = model; settings.lastKeyId = keyId; settings.lastModel = model;
   persistChats(); persistSettings(); renderModelLabel(); closeModelSheet();
+  $('#input').placeholder = placeholderFor(findModel(keyId, model));
 }
+const placeholderFor = m => { const k = kindOf(m); return k === 'image' ? t('phImage') : k === 'video' ? t('phVideo') : k === 'tts' ? t('phTts') : t('placeholder'); };
 
 async function fetchModels(k, verbose) {
   if (verbose) $('#modelMsg').textContent = t('loading');
@@ -324,9 +422,18 @@ async function fetchModels(k, verbose) {
     const r = await fetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
-    const ids = (j.data || j.models || []).map(m => (m.id || m.name || '').replace(/^models\//, '')).filter(Boolean).sort();
-    if (!ids.length) throw new Error('empty');
-    modelCache[k.id] = ids; save(LS.models, modelCache);
+    const list = (j.data || j.models || []).map(m => {
+      const id = (m.id || m.name || '').replace(/^models\//, '');
+      const o = { id };
+      if (m.input_modalities) o.in = m.input_modalities;
+      if (m.output_modalities) o.out = m.output_modalities;
+      if (m.supported_features) o.feats = m.supported_features;
+      if (m.context_length) o.ctx = m.context_length;
+      if (m.pricing && m.pricing.input != null) { o.pi = +m.pricing.input; o.po = +m.pricing.output; }
+      return o;
+    }).filter(m => m.id).sort((a, b) => a.id.localeCompare(b.id));
+    if (!list.length) throw new Error('empty');
+    modelCache[k.id] = list; save(LS.models, modelCache);
     $('#modelMsg').textContent = '';
   } catch (e) {
     $('#modelMsg').textContent = `${k.label || PROVIDERS[k.provider].name}: ${t('modelsFail')} (${e.message})`;
@@ -339,6 +446,74 @@ function closeModelSheet() {
   $('#modelSheet').classList.add('hidden');
 }
 
+// ---------- Media store (IndexedDB) for generated images / audio / video ----------
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('mc-media', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('media');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const st = db.transaction('media', mode).objectStore('media'); const q = fn(st); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+  return {
+    put: (id, blob) => tx('readwrite', s => s.put(blob, id)),
+    get: id => tx('readonly', s => s.get(id)),
+    del: id => tx('readwrite', s => s.delete(id)),
+    clear: () => tx('readwrite', s => s.clear()),
+  };
+})();
+const urlCache = new Map();
+async function mediaURL(id) {
+  if (urlCache.has(id)) return urlCache.get(id);
+  const b = await idb.get(id); if (!b) return null;
+  const u = URL.createObjectURL(b); urlCache.set(id, u); return u;
+}
+function b64ToBlob(b64, type) { const bin = atob(b64); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type }); }
+
+async function storeMedia(blob) { const id = 'm_' + uid(); await idb.put(id, blob); return id; }
+
+// Generate image / video / speech with OpenAI-style endpoints (Runcrate supports all three)
+async function generateMedia(kind, k, model, prompt, am, update) {
+  const H = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key };
+  const base = baseOf(k); const signal = controller.signal;
+  const fail = async r => { let d = await r.text(); try { const j = JSON.parse(d); d = j.error?.message || j.message || j.detail || d; } catch {} throw new Error(`HTTP ${r.status}: ${String(d).slice(0, 300)}`); };
+  if (kind === 'image') {
+    const r = await fetch(base + '/images/generations', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt, n: 1 }) });
+    if (!r.ok) await fail(r);
+    const j = await r.json(); const items = j.data || j.images || [];
+    am.media = [];
+    for (const it of items) {
+      if (it.b64_json) am.media.push({ type: 'image', id: await storeMedia(b64ToBlob(it.b64_json, 'image/png')) });
+      else if (it.url) {
+        try { const b = await (await fetch(it.url, { signal })).blob(); am.media.push({ type: 'image', id: await storeMedia(b) }); }
+        catch { am.media.push({ type: 'image', url: it.url }); }   // keep remote URL if the host blocks CORS
+      }
+    }
+    if (!am.media.length) throw new Error('No image in response');
+  } else if (kind === 'tts') {
+    const voice = /kokoro/i.test(model) ? 'af_heart' : /qwen/i.test(model) ? 'Vivian' : undefined;
+    const r = await fetch(base + '/audio/speech', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, input: prompt, voice, response_format: 'mp3' }) });
+    if (!r.ok) await fail(r);
+    am.media = [{ type: 'audio', id: await storeMedia(await r.blob()) }];
+  } else if (kind === 'video') {
+    const r = await fetch(base + '/videos', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt }) });
+    if (!r.ok) await fail(r);
+    const job = await r.json(); const id = job.id || job.data?.id; if (!id) throw new Error('No job id');
+    const t0 = Date.now();
+    for (;;) {
+      await new Promise(res => setTimeout(res, 5000));
+      if (signal.aborted) throw new DOMException('aborted', 'AbortError');
+      const p = await fetch(`${base}/videos/${id}`, { headers: H, signal }); if (!p.ok) await fail(p);
+      const s = await p.json(); const st = (s.status || s.data?.status || '').toLowerCase();
+      update(`${Math.round((Date.now() - t0) / 1000)}s · ${st || '…'}`);
+      if (['completed', 'succeeded', 'success', 'done'].includes(st)) break;
+      if (['failed', 'error', 'cancelled', 'canceled'].includes(st)) throw new Error(s.error?.message || s.error || 'Video job ' + st);
+      if (Date.now() - t0 > 15 * 60 * 1000) throw new Error('Timeout');
+    }
+    const d = await fetch(`${base}/videos/${id}/download`, { headers: H, signal }); if (!d.ok) await fail(d);
+    am.media = [{ type: 'video', id: await storeMedia(await d.blob()) }];
+  }
+}
 
 // ---------- Sending / streaming ----------
 async function send() {
@@ -349,74 +524,85 @@ async function send() {
   if (!k) { toast(t('needKey')); return go('keys'); }
   if (!c.model) { toast(t('needModel')); return openModelSheet(); }
   c.keyId = k.id;
+  const kind = kindOf(findModel(k.id, c.model));
+  if (kind === 'video' && !confirm(t('videoConfirm'))) return;
 
-  c.messages.push({ role: 'user', content: text });
+  c.messages.push(kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind });
   if (!c.title) c.title = text.slice(0, 40);
   c.updated = Date.now();
-  // move chat to top
-  chats = [c, ...chats.filter(x => x.id !== c.id)];
+  chats = [c, ...chats.filter(x => x.id !== c.id)];   // move chat to top
   $('#input').value = ''; autosize();
   persistChats(); renderChatList(); renderMessages();
 
-  const am = { role: 'assistant', content: '', reasoning: '', model: c.model };
+  const am = { role: 'assistant', content: '', model: c.model };
+  if (kind !== 'chat') am.kind = kind;
   c.messages.push(am);
   const node = msgEl(am); $('#messages').append(node); $('#empty').classList.add('hidden');
   const bubble = node.querySelector('.bubble');
-  fillAssistant(bubble, am, true);
+  const firstCap = kind === 'image' ? t('makingImage') : kind === 'video' ? t('makingVideo') : kind === 'tts' ? t('makingAudio') : t('thinkingNow');
+  const status = statusEl(firstCap); node.insertBefore(status, bubble.nextSibling);
+  const setCap = s => { status.querySelector('.cap').textContent = s; };
   setSending(true);
-
-  const prov = PROVIDERS[k.provider];
-  const history = c.messages.slice(0, -1).filter(m => !m.error).map(m => ({ role: m.role, content: m.content }));
-  if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
-  const body = { model: c.model, messages: history, stream: true };
-  if (prov.usageOpt) body.stream_options = { include_usage: true };
-  if (prov.thinking) body.thinking = { type: settings.thinking ? 'enabled' : 'disabled' }; // DeepSeek thinks by default; send explicit choice
-
   controller = new AbortController();
-  const box = $('#messages');
+  const box = $('#messages'); box.scrollTop = box.scrollHeight;
+
   let raf = 0;
-  const paint = () => { raf = 0; const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80; fillAssistant(bubble, am, true); if (stick) box.scrollTop = box.scrollHeight; };
+  const paint = () => {
+    raf = 0; const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    fillAssistant(bubble, am, true);
+    status.classList.toggle('hidden', !!am.content);        // answer started → hide spinner
+    if (stick) box.scrollTop = box.scrollHeight;
+  };
   const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
 
   try {
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key };
-    if (k.provider === 'openrouter') { headers['X-Title'] = 'Minimal Chat'; }
-    let r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
-    if ((r.status === 400 || r.status === 422) && body.stream_options) {
-      // some OpenAI-compatible servers reject stream_options; retry once without it
-      delete body.stream_options;
-      r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
-    }
-    if (!r.ok) {
-      let detail = await r.text();
-      try { const j = JSON.parse(detail); detail = j.error?.message || j.message || detail; } catch {}
-      throw new Error(`HTTP ${r.status}: ${String(detail).slice(0, 400)}`);
-    }
-    const ct = r.headers.get('content-type') || '';
-    if (!r.body || ct.includes('application/json')) {
-      const j = await r.json(); // non-streaming fallback
-      const m = j.choices?.[0]?.message || {};
-      am.content = m.content || ''; am.reasoning = m.reasoning_content || m.reasoning || '';
-      if (j.usage) am.usage = j.usage;
+    if (kind !== 'chat') {
+      await generateMedia(kind, k, c.model, text, am, s => setCap(firstCap + ' ' + s));
     } else {
-      const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
-      for (;;) {
-        const { value, done } = await reader.read(); if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let idx;
-        while ((idx = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
-          if (!line.startsWith('data:')) continue;
-          const data = line.slice(5).trim();
-          if (data === '[DONE]') continue;
-          let j; try { j = JSON.parse(data); } catch { continue; }
-          if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
-          const d = j.choices?.[0]?.delta || {};
-          if (d.reasoning_content) am.reasoning += d.reasoning_content;
-          else if (typeof d.reasoning === 'string') am.reasoning += d.reasoning;
-          if (d.content) am.content += d.content;
-          if (j.usage) am.usage = j.usage;
-          schedule();
+      const prov = PROVIDERS[k.provider];
+      // media turns are not sent back to chat models
+      const history = c.messages.slice(0, -1).filter(m => !m.error && !m.kind && m.content).map(m => ({ role: m.role, content: m.content }));
+      if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
+      const body = { model: c.model, messages: history, stream: true };
+      if (prov.usageOpt) body.stream_options = { include_usage: true };
+      if (prov.thinking) body.thinking = { type: settings.thinking ? 'enabled' : 'disabled' }; // DeepSeek thinks by default; send explicit choice
+
+      const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key };
+      if (k.provider === 'openrouter') headers['X-Title'] = 'Minimal Chat';
+      let r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
+      if ((r.status === 400 || r.status === 422) && body.stream_options) {
+        delete body.stream_options;   // some OpenAI-compatible servers reject stream_options; retry once without it
+        r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
+      }
+      if (!r.ok) {
+        let detail = await r.text();
+        try { const j = JSON.parse(detail); detail = j.error?.message || j.message || detail; } catch {}
+        throw new Error(`HTTP ${r.status}: ${String(detail).slice(0, 400)}`);
+      }
+      const ct = r.headers.get('content-type') || '';
+      if (!r.body || ct.includes('application/json')) {
+        const j = await r.json(); // non-streaming fallback
+        am.content = j.choices?.[0]?.message?.content || '';
+        if (j.usage) am.usage = j.usage;
+      } else {
+        const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let idx;
+          while ((idx = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
+            if (!line.startsWith('data:')) continue;
+            const data = line.slice(5).trim();
+            if (data === '[DONE]') continue;
+            let j; try { j = JSON.parse(data); } catch { continue; }
+            if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+            const d = j.choices?.[0]?.delta || {};
+            // reasoning tokens (reasoning_content / reasoning) are intentionally not shown or stored
+            if (d.content) am.content += d.content;
+            if (j.usage) am.usage = j.usage;
+            schedule();
+          }
         }
       }
     }
@@ -426,7 +612,6 @@ async function send() {
   } finally {
     if (raf) cancelAnimationFrame(raf);
     controller = null; setSending(false);
-    if (!am.reasoning) delete am.reasoning;
     if (am.usage) {
       const u = usage[k.id] || (usage[k.id] = { prompt: 0, completion: 0, requests: 0 });
       u.prompt += am.usage.prompt_tokens || 0; u.completion += am.usage.completion_tokens || 0; u.requests++;
@@ -485,6 +670,7 @@ function init() {
   $('#btnModel').onclick = openModelSheet;
   $('#modelSheet').onclick = e => { if (e.target.id === 'modelSheet') closeModelSheet(); };
   $('#modelSearch').addEventListener('input', renderModelList);
+  $('#btnCloseSheet').onclick = closeModelSheet;
   $('#btnRefreshModels').onclick = () => settings.keys.forEach(k => fetchModels(k, true));
   $('#chkThinking').onchange = e => { settings.thinking = e.target.checked; persistSettings(); };
   $('#btnSend').onclick = send;
@@ -505,7 +691,7 @@ function init() {
   };
   $('#btnWipe').onclick = () => {
     if (!confirm(t('confirmWipe'))) return;
-    Object.values(LS).forEach(k => localStorage.removeItem(k)); location.reload();
+    Object.values(LS).forEach(k => localStorage.removeItem(k)); idb.clear().catch(() => {}).finally(() => location.reload());
   };
 
   applyTheme(); ensureChat(); applyLang();
