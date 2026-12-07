@@ -28,8 +28,10 @@ jobs:
       - name: Capacitor Android project
         run: |
           npm init -y > /dev/null
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/keyboard@7 @capacitor/assets@3
           npx cap add android
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
+          grep -q adjustResize android/app/src/main/AndroidManifest.xml
           npx @capacitor/assets generate --android --iconBackgroundColor '#111111' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#111111' --splashBackgroundColorDark '#111111'
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
           npx cap sync android

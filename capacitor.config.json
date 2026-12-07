@@ -3,5 +3,6 @@
   "appName": "Mini Chat AI",
   "webDir": "www",
   "server": { "androidScheme": "https" },
-  "android": { "backgroundColor": "#111111" }
+  "android": { "backgroundColor": "#111111" },
+  "plugins": { "Keyboard": { "resizeOnFullScreen": true } }
 }

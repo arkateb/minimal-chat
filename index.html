@@ -57,6 +57,7 @@
         <button id="btnCloseSheet" class="icon" title="close" data-ic="close"></button>
       </div>
       <div id="catChips" class="chips"></div>
+      <div id="modelTools" class="chips tools"></div>
       <p id="modelMsg" class="muted small"></p>
       <div id="modelList" class="model-list"></div>
       <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
@@ -67,7 +68,7 @@
   <section id="settingsView" class="view hidden">
     <header class="bar">
       <button class="icon back" aria-label="back" data-ic="back"></button>
-      <h2>⚙️ <span data-i18n="settings"></span></h2>
+      <h2><span data-i18n="settings"></span></h2>
       <span class="icon"></span>
     </header>
     <main class="page">
@@ -101,18 +102,19 @@
   <section id="keysView" class="view hidden">
     <header class="bar">
       <button class="icon back" aria-label="back" data-ic="back"></button>
-      <h2>🔑 <span data-i18n="apiKeys"></span></h2>
+      <h2><span data-i18n="apiKeys"></span></h2>
       <span class="icon"></span>
     </header>
     <main class="page">
       <ul id="keyList" class="key-list"></ul>
-      <div class="group" id="keyForm">
+      <button id="btnShowAdd" class="btn wide btn-add"><span data-ic="plus"></span><span data-i18n="addNewKey"></span></button>
+      <div class="group hidden" id="keyForm">
         <h4 data-i18n="addKey"></h4>
         <label><span data-i18n="provider"></span><select id="selProvider"></select></label>
         <label><span data-i18n="label"></span><input id="inpLabel" dir="auto"></label>
         <label id="baseRow"><span data-i18n="baseUrl"></span><input id="inpBase" dir="ltr" placeholder="https://example.com/v1"></label>
         <label><span data-i18n="apiKey"></span><input id="inpKey" type="password" dir="ltr" autocomplete="off"></label>
-        <div class="row end"><button id="btnCancelEdit" class="btn ghost hidden" data-i18n="cancel"></button><button id="btnAddKey" class="btn" data-i18n="save"></button></div>
+        <div class="row end"><button id="btnCancelEdit" class="btn ghost" data-i18n="cancel"></button><button id="btnAddKey" class="btn" data-i18n="save"></button></div>
       </div>
       <p class="muted small" data-i18n="privacy"></p>
     </main>
@@ -122,13 +124,13 @@
   <section id="aboutView" class="view hidden">
     <header class="bar">
       <button class="icon back" aria-label="back" data-ic="back"></button>
-      <h2>ℹ️ <span data-i18n="about"></span></h2>
+      <h2><span data-i18n="about"></span></h2>
       <span class="icon"></span>
     </header>
     <main class="page">
       <div class="about-head">
         <img src="icon-192.png" alt="" width="72" height="72">
-        <h3>Minimal Chat</h3>
+        <h3>Mini Chat AI</h3>
         <p class="muted" data-i18n="aboutDesc"></p>
       </div>
       <div class="group"><table class="info" id="aboutTable"></table></div>
