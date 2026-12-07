@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.7.2';
+const VERSION = '1.8.0';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -33,7 +33,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. بدون کلید فقط از ویکی‌پدیا؛ با کلید رایگان Tavily (tavily.com) جستجوی کامل وب. کلید فقط روی همین دستگاه می‌ماند.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Without a key only Wikipedia; with a free Tavily key (tavily.com) full web search. The key stays on this device.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -238,6 +238,11 @@ function msgEl(m) {
     const meta = document.createElement('div'); meta.className = 'meta';
     meta.textContent = [m.model, m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
     wrap.append(meta);
+  }
+  if (m.sources?.length) {
+    const sd = document.createElement('div'); sd.className = 'sources';
+    m.sources.forEach((x, i) => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'auto'; a.textContent = `${i + 1}. ${x.title || x.url}`; sd.append(a); });
+    wrap.append(sd);
   }
   if (m.role === 'user' || m.content || m.error) wrap.append(actsEl(m, wrap));
   if (m.role === 'user') bubble.addEventListener('click', e => { if (!e.target.closest('img,a') && !getSelection().toString()) wrap.classList.toggle('show-acts'); });
@@ -841,6 +846,23 @@ function xhrFetch(url, { method = 'POST', headers = {}, body, signal }, onUp) {
 }
 const sleepAbortable = (ms, signal) => new Promise((res, rej) => { const id = setTimeout(res, ms); signal.addEventListener('abort', () => { clearTimeout(id); rej(new DOMException('aborted', 'AbortError')); }, { once: true }); });
 
+// ---------- Web search (used by the model through tool calling) ----------
+const WEB_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web for current or factual information (news, prices, dates, recent events, anything you are unsure about). Returns titles, urls and text snippets. Use the same language as the user when useful.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'search query' } }, required: ['query'] } } };
+const noTools = new Set();
+async function webSearch(q, signal) {
+  if (settings.searchKey) {
+    const r = await fetch('https://api.tavily.com/search', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.searchKey }, body: JSON.stringify({ query: q, max_results: 5, search_depth: 'basic', include_answer: false }) });
+    if (!r.ok) throw new Error('search HTTP ' + r.status);
+    const j = await r.json();
+    return (j.results || []).map(x => ({ title: x.title, url: x.url, content: String(x.content || '').slice(0, 1500) }));
+  }
+  // no search key: Wikipedia (works everywhere, no key) in the query's language
+  const lang = /[\u0600-\u06FF]/.test(q) ? 'fa' : 'en';
+  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=5&format=json&origin=*`;
+  const j = await (await fetch(u, { signal })).json();
+  return (j.query?.search || []).map(x => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}`, content: x.snippet.replace(/<[^>]+>/g, '') }));
+}
+
 async function send(retry) {
   if (controller) { controller.abort(); return; }
   if (pending.some(p => p.type === 'loading')) { toast(t('readingFile')); return; }
@@ -919,51 +941,90 @@ async function send(retry) {
         setCap(t('sendingFile', 0));     // big body (files/images): show real upload progress
         return xhrFetch(url, { headers, body: payload, signal: controller.signal }, p => setCap(p >= 1 ? firstCap : t('sendingFile', Math.round(p * 100))));
       };
-      let r = await post();
-      if ((r.status === 400 || r.status === 422) && body.stream_options) {
-        delete body.stream_options;   // some OpenAI-compatible servers reject stream_options; retry once without it
-        r = await post();
-      }
-      // busy / overloaded (e.g. Runcrate free pool 529): wait Retry-After and try again, up to 3 times
-      for (let n = 1; n <= 3 && [503, 529].includes(r.status); n++) {
-        const ra = parseFloat(r.headers.get('retry-after')) || 0;
-        setCap(t('retrying', n));
-        await sleepAbortable(Math.min(Math.max(ra * 1000, 2000 * n), 10000), controller.signal);
-        r = await post();
-      }
-      if (!r.ok) {
-        let detail = await r.text();
-        try { const j = JSON.parse(detail); detail = j.error?.message || j.message || detail; } catch {}
-        throw new Error(`HTTP ${r.status}: ${String(detail).slice(0, 400)}`);
-      }
-      const ct = r.headers.get('content-type') || '';
-      if (!r.body || ct.includes('application/json')) {
-        const j = await r.json(); // non-streaming fallback
-        am.content = j.choices?.[0]?.message?.content || '';
-        if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
-        if (j.usage) am.usage = j.usage;
-      } else {
-        const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
-        for (;;) {
-          const { value, done } = await reader.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let idx;
-          while ((idx = buf.indexOf('\n')) >= 0) {
-            const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
-            if (!line.startsWith('data:')) continue;
-            const data = line.slice(5).trim();
-            if (data === '[DONE]') continue;
-            let j; try { j = JSON.parse(data); } catch { continue; }
-            if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
-            const d = j.choices?.[0]?.delta || {};
-            // reasoning tokens (reasoning_content / reasoning) are intentionally not shown or stored
-            if (d.content) am.content += d.content;
-            if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
-            if (j.usage) am.usage = j.usage;
-            schedule();
+      // one model call; returns tool calls if the model asked for any
+      const callOnce = async () => {
+        let r = await post();
+        if ((r.status === 400 || r.status === 422) && body.stream_options) {
+          delete body.stream_options;   // some OpenAI-compatible servers reject stream_options; retry once without it
+          r = await post();
+        }
+        if ((r.status === 400 || r.status === 422 || r.status === 404) && body.tools) {
+          delete body.tools; delete body.tool_choice; noTools.add(k.id + '|' + c.model); // model has no tool support → plain answer
+          r = await post();
+        }
+        // busy / overloaded (e.g. Runcrate free pool 529): wait Retry-After and try again, up to 3 times
+        for (let n = 1; n <= 3 && [503, 529].includes(r.status); n++) {
+          const ra = parseFloat(r.headers.get('retry-after')) || 0;
+          setCap(t('retrying', n));
+          await sleepAbortable(Math.min(Math.max(ra * 1000, 2000 * n), 10000), controller.signal);
+          r = await post();
+        }
+        if (!r.ok) {
+          let detail = await r.text();
+          try { const j = JSON.parse(detail); detail = j.error?.message || j.message || detail; } catch {}
+          throw new Error(`HTTP ${r.status}: ${String(detail).slice(0, 400)}`);
+        }
+        const calls = [];
+        const addTC = arr => (arr || []).forEach(tc => {
+          const i = tc.index ?? calls.length; const cur = calls[i] || (calls[i] = { id: '', type: 'function', function: { name: '', arguments: '' } });
+          if (tc.id) cur.id = tc.id; if (tc.function?.name) cur.function.name += tc.function.name; if (tc.function?.arguments) cur.function.arguments += tc.function.arguments;
+        });
+        const ct = r.headers.get('content-type') || '';
+        if (!r.body || ct.includes('application/json')) {
+          const j = await r.json(); // non-streaming fallback
+          const msg = j.choices?.[0]?.message || {};
+          am.content += msg.content || '';
+          addTC(msg.tool_calls?.map((x, i) => ({ ...x, index: i })));
+          if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
+          if (j.usage) am.usage = j.usage;
+        } else {
+          const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+          for (;;) {
+            const { value, done } = await reader.read(); if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let idx;
+            while ((idx = buf.indexOf('\n')) >= 0) {
+              const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1);
+              if (!line.startsWith('data:')) continue;
+              const data = line.slice(5).trim();
+              if (data === '[DONE]') continue;
+              let j; try { j = JSON.parse(data); } catch { continue; }
+              if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+              const d = j.choices?.[0]?.delta || {};
+              // reasoning tokens (reasoning_content / reasoning) are intentionally not shown or stored
+              if (d.content) am.content += d.content;
+              if (d.tool_calls) addTC(d.tool_calls);
+              if (j.choices?.[0]?.finish_reason === 'length') am.cut = true;
+              if (j.usage) am.usage = j.usage;
+              schedule();
+            }
           }
         }
+        return calls.filter(x => x && x.function.name);
+      };
+      // the model decides by itself when it needs the web (tool calling); we run the search and hand back results
+      if (settings.webSearch !== false && !noTools.has(k.id + '|' + c.model)) {
+        body.tools = [WEB_TOOL]; body.tool_choice = 'auto';
+        const hint = `Current date: ${new Date().toISOString().slice(0, 10)}. You can call web_search when the question needs fresh or uncertain facts; cite sources briefly.`;
+        if (history[0]?.role === 'system') history[0].content += '\n\n' + hint; else history.unshift({ role: 'system', content: hint });
       }
+      for (let round = 0; ; round++) {
+        const calls = await callOnce();
+        if (!calls.length) break;
+        if (round >= 3) { delete body.tools; delete body.tool_choice; }
+        const before = am.content; am.content = '';
+        history.push({ role: 'assistant', content: before || null, tool_calls: calls });
+        for (const tc of calls) {
+          let q = ''; try { q = JSON.parse(tc.function.arguments || '{}').query || ''; } catch {}
+          setCap(t('searching', q)); status.classList.remove('hidden');
+          let out;
+          try { const res = await webSearch(q, controller.signal); (am.sources ||= []).push(...res.map(x => ({ title: x.title, url: x.url }))); out = JSON.stringify(res); }
+          catch (e) { if (e.name === 'AbortError') throw e; out = JSON.stringify({ error: String(e.message || e) }); }
+          history.push({ role: 'tool', tool_call_id: tc.id || 'call_' + round, content: out });
+        }
+        setCap(t('thinkingNow'));
+      }
+      if (am.sources) { const seen = new Set(); am.sources = am.sources.filter(x => x.url && !seen.has(x.url) && seen.add(x.url)).slice(0, 8); }
     }
   } catch (e) {
     if (e.name === 'AbortError') am.content += (am.content ? '\n\n' : '') + t('stopped');
@@ -1011,7 +1072,7 @@ let currentView = 'chat';
 function setView(name) {
   currentView = name;
   VIEWS.forEach(v => $('#' + v + 'View').classList.toggle('hidden', v !== name));
-  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; }
+  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; $('#chkWeb').checked = settings.webSearch !== false; $('#inpSearchKey').value = settings.searchKey || ''; }
   if (name === 'keys') { renderKeys(); resetKeyForm(); }
   if (name === 'about') renderAbout();
   if (name === 'help') renderHelp();
@@ -1143,6 +1204,8 @@ function init() {
   $('#selLang').onchange = e => { settings.lang = e.target.value; persistSettings(); applyLang(); };
   $('#selTheme').onchange = e => { settings.theme = e.target.value; persistSettings(); applyTheme(); };
   $('#inpSystem').onchange = e => { settings.system = e.target.value; persistSettings(); };
+  $('#chkWeb').onchange = e => { settings.webSearch = e.target.checked; persistSettings(); };
+  $('#inpSearchKey').onchange = e => { settings.searchKey = e.target.value.trim(); persistSettings(); };
   $('#inpMaxTok').onchange = e => { settings.maxTokens = Math.max(0, parseInt(e.target.value) || 0); persistSettings(); };
   $('#selProvider').onchange = syncBaseRow;
   $('#btnAddKey').onclick = saveKey;
