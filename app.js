@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -33,7 +33,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. بدون کلید فقط از ویکی‌پدیا؛ با کلید رایگان Tavily (tavily.com) جستجوی کامل وب. کلید فقط روی همین دستگاه می‌ماند.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. بدون کلید از Searchia (رایگان) و در صورت خطا ویکی‌پدیا؛ با کلید Tavily اول از Tavily. کلید فقط روی همین دستگاه می‌ماند.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Without a key only Wikipedia; with a free Tavily key (tavily.com) full web search. The key stays on this device.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Without a key it uses Searchia (free), then Wikipedia; with a Tavily key, Tavily first. The key stays on this device.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -239,6 +239,7 @@ function msgEl(m) {
     meta.textContent = [m.model, m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
     wrap.append(meta);
   }
+  if (m.searchFail && !m.sources?.length) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('searchFail'); wrap.append(n); }
   if (m.sources?.length) {
     const sd = document.createElement('div'); sd.className = 'sources';
     m.sources.forEach((x, i) => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'auto'; a.textContent = `${i + 1}. ${x.title || x.url}`; sd.append(a); });
@@ -849,18 +850,49 @@ const sleepAbortable = (ms, signal) => new Promise((res, rej) => { const id = se
 // ---------- Web search (used by the model through tool calling) ----------
 const WEB_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web for current or factual information (news, prices, dates, recent events, anything you are unsure about). Returns titles, urls and text snippets. Use the same language as the user when useful.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'search query' } }, required: ['query'] } } };
 const noTools = new Set();
-async function webSearch(q, signal) {
-  if (settings.searchKey) {
+// order: Tavily (when a key is set) → Searchia (free, no key) → Wikipedia; each with its own timeout
+function withTimeout(signal, ms) {
+  const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
+  signal?.addEventListener('abort', () => c.abort(), { once: true });
+  return { signal: c.signal, done: () => clearTimeout(tm) };
+}
+const SEARCHERS = {
+  tavily: async (q, signal) => {
     const r = await fetch('https://api.tavily.com/search', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.searchKey }, body: JSON.stringify({ query: q, max_results: 5, search_depth: 'basic', include_answer: false }) });
-    if (!r.ok) throw new Error('search HTTP ' + r.status);
+    if (!r.ok) throw new Error('Tavily HTTP ' + r.status);
     const j = await r.json();
     return (j.results || []).map(x => ({ title: x.title, url: x.url, content: String(x.content || '').slice(0, 1500) }));
+  },
+  searchia: async (q, signal) => {
+    const r = await fetch('https://api.searchia.com/', { method: 'POST', signal, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } /* simple request: no CORS preflight */, body: JSON.stringify({ query: q, type: 'web', page: 0 }) });
+    if (!r.ok) throw new Error('Searchia HTTP ' + r.status);
+    const j = await r.json();
+    const res = j.results?.web?.results || (Array.isArray(j.results) ? j.results : []);
+    return res.slice(0, 6).map(x => ({ title: x.title, url: x.url, content: String(x.snippet || x.description || '').replace(/<[^>]+>/g, '').slice(0, 1200) }));
+  },
+  wikipedia: async (q, signal) => {
+    const lang = /[\u0600-\u06FF]/.test(q) ? 'fa' : 'en';
+    const u = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=5&format=json&origin=*`;
+    const r = await fetch(u, { signal }); if (!r.ok) throw new Error('Wikipedia HTTP ' + r.status);
+    const j = await r.json();
+    return (j.query?.search || []).map(x => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}`, content: x.snippet.replace(/<[^>]+>/g, '') }));
+  },
+};
+async function webSearch(q, signal) {
+  const order = (settings.searchKey ? ['tavily'] : []).concat(['searchia', 'wikipedia']);
+  const errs = [];
+  for (const name of order) {
+    const to = withTimeout(signal, 10000);
+    try {
+      const res = await SEARCHERS[name](q, to.signal);
+      if (res.length) return res;
+      errs.push(name + ': 0');
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      errs.push(name + ': ' + (e.name === 'AbortError' ? 'timeout' : (e.message || 'network')));
+    } finally { to.done(); }
   }
-  // no search key: Wikipedia (works everywhere, no key) in the query's language
-  const lang = /[\u0600-\u06FF]/.test(q) ? 'fa' : 'en';
-  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=5&format=json&origin=*`;
-  const j = await (await fetch(u, { signal })).json();
-  return (j.query?.search || []).map(x => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}`, content: x.snippet.replace(/<[^>]+>/g, '') }));
+  const e = new Error(errs.join(' · ')); e.searchFail = true; throw e;
 }
 
 async function send(retry) {
@@ -1019,7 +1051,7 @@ async function send(retry) {
           setCap(t('searching', q)); status.classList.remove('hidden');
           let out;
           try { const res = await webSearch(q, controller.signal); (am.sources ||= []).push(...res.map(x => ({ title: x.title, url: x.url }))); out = JSON.stringify(res); }
-          catch (e) { if (e.name === 'AbortError') throw e; out = JSON.stringify({ error: String(e.message || e) }); }
+          catch (e) { if (e.name === 'AbortError' && controller.signal.aborted) throw e; am.searchFail = String(e.message || e); out = JSON.stringify({ error: 'web search unavailable: ' + am.searchFail + '. Tell the user the web search failed and answer from your own knowledge, saying it may be outdated.' }); }
           history.push({ role: 'tool', tool_call_id: tc.id || 'call_' + round, content: out });
         }
         setCap(t('thinkingNow'));
