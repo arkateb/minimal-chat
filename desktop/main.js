@@ -4,7 +4,7 @@ const path = require('path');
 const URL = 'https://arkateb.github.io/minimal-chat/';
 function create() {
   const win = new BrowserWindow({
-    width: 460, height: 860, minWidth: 360, minHeight: 560,
+    width: 1280, height: 820, minWidth: 420, minHeight: 560,
     backgroundColor: '#0d0d0d', title: 'Mini Chat AI', icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true, webPreferences: { contextIsolation: true, spellcheck: false },
   });

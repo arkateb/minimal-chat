@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -33,7 +33,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -239,7 +239,35 @@ function msgEl(m) {
     meta.textContent = [m.model, m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
     wrap.append(meta);
   }
+  if (m.role === 'user' || m.content || m.error) wrap.append(actsEl(m, wrap));
+  if (m.role === 'user') bubble.addEventListener('click', e => { if (!e.target.closest('img,a') && !getSelection().toString()) wrap.classList.toggle('show-acts'); });
   return wrap;
+}
+// copy + retry under each message (always under answers, on tap under questions)
+function actsEl(m, wrap) {
+  const d = document.createElement('div'); d.className = 'acts';
+  const mk = (icn, title, fn) => { const b = document.createElement('button'); b.className = 'act'; b.innerHTML = ic(icn); b.title = title; b.setAttribute('aria-label', title); b.onclick = e => { e.stopPropagation(); fn(); }; d.append(b); };
+  mk('copy', t('copy'), () => {
+    const txt = m.role === 'user' ? (m.content || '') : (wrap.querySelector('.bubble')?.innerText || m.content || '');
+    copyText(txt.trim()).then(() => toast(t('copied')));
+  });
+  mk('refresh', t('retry'), () => retryMsg(m));
+  return d;
+}
+function copyText(s) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(s).catch(() => legacyCopy(s));
+  return Promise.resolve(legacyCopy(s));
+}
+function legacyCopy(s) { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); }
+function retryMsg(m) {
+  if (controller) return;
+  const c = curChat(); if (!c) return;
+  let i = c.messages.indexOf(m); if (i < 0) return;
+  while (i >= 0 && c.messages[i].role !== 'user') i--;
+  if (i < 0) return;
+  const um = c.messages[i];
+  c.messages = c.messages.slice(0, i);
+  renderMessages(); send(um);
 }
 
 // status row under a pending answer: spinner + caption (thinking / making image …)
@@ -254,7 +282,7 @@ function fillAssistant(bubble, m, streaming) {
   if (streaming && m.content) bubble.classList.add('cursor'); else bubble.classList.remove('cursor');
   bubble.querySelectorAll('pre').forEach(pre => {
     const b = document.createElement('button'); b.className = 'copy'; b.innerHTML = ic('copy'); b.title = t('copy');
-    b.onclick = () => navigator.clipboard?.writeText(pre.querySelector('code').textContent).then(() => toast(t('copied')));
+    b.onclick = () => copyText(pre.querySelector('code').textContent).then(() => toast(t('copied')));
     pre.append(b);
   });
   (m.media || []).forEach(md => {
@@ -715,7 +743,7 @@ async function resizeImage(file) {
   return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
 }
 let pdfjs = null;
-async function pdfText(file) {
+async function pdfText(file, onP) {
   if (!pdfjs) {
     pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -723,6 +751,7 @@ async function pdfText(file) {
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   let out = '';
   for (let i = 1; i <= doc.numPages && out.length < MAX_TEXT; i++) {
+    onP?.(i / doc.numPages);
     const tc = await (await doc.getPage(i)).getTextContent();
     out += `\n[page ${i}]\n` + tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('');
   }
@@ -730,27 +759,32 @@ async function pdfText(file) {
 }
 async function addFiles(files) {
   for (const f of files) {
+    const ph = { type: 'loading', name: f.name, pct: 0 };
+    pending.push(ph); renderAttachBar();
+    const prog = p => { ph.pct = Math.round(p * 100); const el = ph.el?.querySelector('.pct'); if (el) el.textContent = t('prepFile', ph.pct); };
+    let item = null;
     try {
       if (f.type.startsWith('image/')) {
-        const blob = await resizeImage(f);
-        pending.push({ type: 'image', name: f.name, blob, url: URL.createObjectURL(blob) });
+        prog(.3); const blob = await resizeImage(f); prog(1);
+        item = { type: 'image', name: f.name, blob, url: URL.createObjectURL(blob) };
       } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
-        toast(t('readingFile'));
-        let text; try { text = await pdfText(f); } catch { toast(t('pdfFail')); continue; }
-        pending.push({ type: 'file', name: f.name, text: text.slice(0, MAX_TEXT) });
+        try { const text = await pdfText(f, p => prog(.1 + p * .9)); item = { type: 'file', name: f.name, text: text.slice(0, MAX_TEXT) }; } catch { toast(t('pdfFail')); }
       } else if ((f.type.startsWith('text/') || TEXT_EXT.test(f.name) || f.type === 'application/json') && f.size < 5e6) {
-        pending.push({ type: 'file', name: f.name, text: (await f.text()).slice(0, MAX_TEXT) });
+        prog(.5); item = { type: 'file', name: f.name, text: (await f.text()).slice(0, MAX_TEXT) };
       } else toast(t('fileTooBig', f.name));
     } catch { toast(t('fileTooBig', f.name)); }
+    const i = pending.indexOf(ph);
+    if (i >= 0) { if (item) pending[i] = item; else pending.splice(i, 1); }
+    renderAttachBar();
   }
-  renderAttachBar();
 }
 function renderAttachBar() {
   const bar = $('#attachBar'); bar.innerHTML = '';
   bar.classList.toggle('hidden', !pending.length);
   pending.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'att';
-    if (p.type === 'image') { const im = document.createElement('img'); im.src = p.url; d.append(im); }
+    if (p.type === 'loading') { d.classList.add('loading'); d.innerHTML = '<span class="spin"></span><span class="pct"></span>'; d.querySelector('.pct').textContent = t('prepFile', p.pct); p.el = d; }
+    else if (p.type === 'image') { const im = document.createElement('img'); im.src = p.url; d.append(im); }
     else { d.innerHTML = ic('file'); const n = document.createElement('span'); n.textContent = p.name; n.dir = 'ltr'; d.append(n); }
     const x = document.createElement('button'); x.className = 'x'; x.innerHTML = ic('close');
     x.onclick = () => { pending.splice(i, 1); renderAttachBar(); };
@@ -779,9 +813,39 @@ function renderAtt(m, bubble) {
   bubble.prepend(box);
 }
 
-async function send() {
+// XHR-based fetch so uploads can report progress; response is still streamed
+function xhrFetch(url, { method = 'POST', headers = {}, body, signal }, onUp) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest(); x.open(method, url);
+    for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
+    const enc = new TextEncoder(); let ctrl, sent = 0, done = false;
+    const stream = new ReadableStream({ start(c) { ctrl = c; } });
+    const push = () => { const s = x.responseText.slice(sent); sent = x.responseText.length; if (s) ctrl.enqueue(enc.encode(s)); };
+    const fail = err => { if (done) return; done = true; if (x.readyState < 2 || !x.status) reject(err); else try { ctrl.error(err); } catch {} };
+    x.upload.onprogress = e => { if (e.lengthComputable) onUp(e.loaded / e.total); };
+    x.upload.onload = () => onUp(1);
+    x.onreadystatechange = () => {
+      if (x.readyState === 2 && x.status) {
+        const hs = new Headers();
+        x.getAllResponseHeaders().trim().split(/\r?\n/).forEach(l => { const i = l.indexOf(':'); if (i > 0) try { hs.append(l.slice(0, i).trim(), l.slice(i + 1).trim()); } catch {} });
+        resolve(new Response(stream, { status: x.status, statusText: x.statusText, headers: hs }));
+      }
+    };
+    x.onprogress = push;
+    x.onload = () => { push(); done = true; try { ctrl.close(); } catch {} };
+    x.onerror = () => fail(new TypeError('Failed to fetch'));
+    x.onabort = () => fail(new DOMException('aborted', 'AbortError'));
+    signal?.addEventListener('abort', () => x.abort());
+    x.send(body);
+  });
+}
+const sleepAbortable = (ms, signal) => new Promise((res, rej) => { const id = setTimeout(res, ms); signal.addEventListener('abort', () => { clearTimeout(id); rej(new DOMException('aborted', 'AbortError')); }, { once: true }); });
+
+async function send(retry) {
   if (controller) { controller.abort(); return; }
-  const text = $('#input').value.trim(); if (!text && !pending.length) return;
+  if (pending.some(p => p.type === 'loading')) { toast(t('readingFile')); return; }
+  const text = retry ? (retry.content || '') : $('#input').value.trim();
+  if (!retry && !text && !pending.length) return;
   const c = ensureChat();
   const k = keyById(c.keyId) || settings.keys[0];
   if (!k) { toast(t('needKey')); return go('keys'); }
@@ -789,12 +853,14 @@ async function send() {
   c.keyId = k.id;
   const mInfo = findModel(k.id, c.model);
   const kind = kindOf(mInfo);
-  if (pending.length && kind !== 'chat') { toast(t('noAttachMedia')); return; }
-  if (pending.some(p => p.type === 'image') && mInfo.in && !mInfo.in.includes('image')) { toast(t('noVision')); return; }
+  if (!retry && pending.length && kind !== 'chat') { toast(t('noAttachMedia')); return; }
+  if (!retry && pending.some(p => p.type === 'image') && mInfo.in && !mInfo.in.includes('image')) { toast(t('noVision')); return; }
   if (kind === 'video' && !await ask(t('videoConfirm'), { ok: t('yes') })) return;
 
-  const um = kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind };
-  if (pending.length) {
+  controller = new AbortController(); setSending(true);   // stop button from the very first moment
+  let um = retry;
+  if (!um) um = kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind };
+  if (!retry && pending.length) {
     um.att = [];
     for (const p of pending) um.att.push(p.type === 'image' ? { type: 'image', name: p.name, id: await storeMedia(p.blob) } : { type: 'file', name: p.name, text: p.text });
     pending.forEach(p => p.url && URL.revokeObjectURL(p.url)); pending = []; renderAttachBar();
@@ -803,7 +869,7 @@ async function send() {
   if (!c.title) c.title = (text || um.att?.[0]?.name || '').slice(0, 40);
   c.updated = Date.now();
   chats = [c, ...chats.filter(x => x.id !== c.id)];   // move chat to top
-  $('#input').value = ''; autosize();
+  if (!retry) { $('#input').value = ''; autosize(); }
   persistChats(); renderChatList(); renderMessages();
 
   const am = { role: 'assistant', content: '', model: c.model };
@@ -814,8 +880,6 @@ async function send() {
   const firstCap = kind === 'image' ? t('makingImage') : kind === 'video' ? t('makingVideo') : kind === 'tts' ? t('makingAudio') : t('thinkingNow');
   const status = statusEl(firstCap); node.insertBefore(status, bubble.nextSibling);
   const setCap = s => { status.querySelector('.cap').textContent = s; };
-  setSending(true);
-  controller = new AbortController();
   const box = $('#messages');
   // like ChatGPT: the new question goes to the top of the screen and the answer grows under it; no auto-scroll
   const qEl = node.previousElementSibling;
@@ -839,6 +903,7 @@ async function send() {
       // media turns are not sent back to chat models
       const history = [];
       for (const m of c.messages.slice(0, -1).filter(m => !m.error && !m.kind && (m.content || m.att?.length))) history.push({ role: m.role, content: await toApiContent(m) });
+      if (controller.signal.aborted) throw new DOMException('aborted', 'AbortError');
       if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
       const body = { model: c.model, messages: history, stream: true };
       if (settings.maxTokens > 0) body.max_tokens = settings.maxTokens;
@@ -847,7 +912,13 @@ async function send() {
 
       const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key };
       if (k.provider === 'openrouter') headers['X-Title'] = 'Minimal Chat';
-      const post = () => fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
+      const url = baseOf(k) + '/chat/completions';
+      const post = () => {
+        const payload = JSON.stringify(body);
+        if (payload.length < 150000) return fetch(url, { method: 'POST', headers, body: payload, signal: controller.signal });
+        setCap(t('sendingFile', 0));     // big body (files/images): show real upload progress
+        return xhrFetch(url, { headers, body: payload, signal: controller.signal }, p => setCap(p >= 1 ? firstCap : t('sendingFile', Math.round(p * 100))));
+      };
       let r = await post();
       if ((r.status === 400 || r.status === 422) && body.stream_options) {
         delete body.stream_options;   // some OpenAI-compatible servers reject stream_options; retry once without it
@@ -857,8 +928,7 @@ async function send() {
       for (let n = 1; n <= 3 && [503, 529].includes(r.status); n++) {
         const ra = parseFloat(r.headers.get('retry-after')) || 0;
         setCap(t('retrying', n));
-        await new Promise(res => setTimeout(res, Math.min(Math.max(ra * 1000, 2000 * n), 10000)));
-        if (controller.signal.aborted) throw new DOMException('aborted', 'AbortError');
+        await sleepAbortable(Math.min(Math.max(ra * 1000, 2000 * n), 10000), controller.signal);
         r = await post();
       }
       if (!r.ok) {
@@ -948,8 +1018,14 @@ function setView(name) {
   if (name === 'chat') renderAll();
 }
 function go(name) { closeDrawer(); if (name !== 'chat') { history.pushState({ v: name }, ''); } setView(name); }
+const isWide = () => matchMedia('(min-width: 900px)').matches;
+function toggleMenu() {
+  if (isWide()) { settings.sideClosed = !settings.sideClosed; persistSettings(); document.body.classList.toggle('side-closed', !!settings.sideClosed); }
+  else openDrawer();
+}
 function openDrawer() { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); }
-function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); }
+function closeDrawer() {
+  if (isWide()) return; $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); }
 
 const HELP = {
   fa: [
@@ -1043,7 +1119,8 @@ function applyBg() {
 // ---------- Wire up ----------
 function init() {
   renderProviderSelect();
-  $('#btnMenu').onclick = openDrawer; $('#scrim').onclick = closeDrawer;
+  document.body.classList.toggle('side-closed', !!settings.sideClosed);
+  $('#btnMenu').onclick = toggleMenu; $('#scrim').onclick = closeDrawer;
   $('#btnNew2').onclick = newChat;
   $('#btnTemp').onclick = toggleTemp; $('#btnUpdate').onclick = checkUpdate;
   viewer.wire();
@@ -1058,10 +1135,10 @@ function init() {
   $('#chkThinking').onchange = e => { settings.thinking = e.target.checked; persistSettings(); syncThinkBtn(); };
   $('#btnThink').onclick = () => { settings.thinking = !settings.thinking; persistSettings(); syncThinkBtn(); toast(t('thinking') + ': ' + (settings.thinking ? '✓' : '✕')); };
   document.querySelectorAll('#bgPick .sw').forEach(b => b.onclick = () => { settings.chatBg = b.dataset.bg; persistSettings(); applyBg(); });
-  $('#btnSend').onclick = send;
+  $('#btnSend').onclick = () => send();
   $('#input').addEventListener('input', autosize);
   $('#input').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); send(); }
+    if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); if (!controller) send(); }
   });
   $('#selLang').onchange = e => { settings.lang = e.target.value; persistSettings(); applyLang(); };
   $('#selTheme').onchange = e => { settings.theme = e.target.value; persistSettings(); applyTheme(); };
