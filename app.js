@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -26,7 +26,7 @@ const I18N = {
     phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
     about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
-    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: (p, site) => `موجودی یا سهمیه‌ی رایگان حساب ${p} برای این مدل کافی نیست. یک مدل رایگان/ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا حسابت را${site ? ' در ' + site : ''} شارژ کن.`, busy: p => `سرور ${p} الان شلوغ است (ظرفیت رایگان پر). چند دقیقه‌ی دیگر دوباره بفرست یا کلید/مدل دیگری انتخاب کن.`, badKey: p => `کلید ${p} پذیرفته نشد؛ از منو ← کلیدها آن را بررسی کن.`, retrying: n => `سرور شلوغ است؛ تلاش دوباره (${n})…`, free: 'رایگان', activeOnly: 'فعال', allModels: 'همه', testModels: 'تست مدل‌ها', stopTest: 'توقف تست', testing: (d, n, o) => `در حال تست ${d}/${n} — ${o} مدل جواب داد…`, testDone: (o, d) => `${o} از ${d} مدل جواب دادند؛ سبزها بالای فهرست‌اند.`, netFail: 'اتصال به سرور برقرار نشد (اینترنت/آدرس را بررسی کن).', noActive: 'هنوز مدل فعالی شناخته نشده؛ «تست مدل‌ها» را بزن یا «همه» را ببین.', h_ok: 'کار می‌کند', h_bad: 'خطا داد', h_busy: 'شلوغ', testConn: 'تست اتصال', connOk: n => `متصل است · ${n} مدل`, connBad: e => `وصل نشد: ${e}`, addNewKey: 'افزودن کلید جدید', noKeysYet: 'هنوز کلیدی اضافه نکرده‌ای.', noChatModels: 'مدل چتی برای این کلید پیدا نشد؛ نام مدل را در جستجو بنویس.',
+    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: (p, site) => `موجودی یا سهمیه‌ی رایگان حساب ${p} برای این مدل کافی نیست. یک مدل رایگان/ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا حسابت را${site ? ' در ' + site : ''} شارژ کن.`, busy: p => `سرور ${p} الان شلوغ است (ظرفیت رایگان پر). چند دقیقه‌ی دیگر دوباره بفرست یا کلید/مدل دیگری انتخاب کن.`, badKey: p => `کلید ${p} پذیرفته نشد؛ از منو ← کلیدها آن را بررسی کن.`, retrying: n => `سرور شلوغ است؛ تلاش دوباره (${n})…`, free: 'رایگان', activeOnly: 'فعال', allModels: 'همه', favsTab: 'علاقه‌مندی', noFavs: 'هنوز مدلی ستاره نخورده؛ از «همه» روی ستاره بزن.', checking: 'در حال بررسی مدل‌ها…', thinkShort: 'فکر', chatBg: 'پس‌زمینه‌ی گفتگو', noKeyCloud: 'اول یک کلید اضافه کن', testModels: 'تست مدل‌ها', stopTest: 'توقف تست', testing: (d, n, o) => `در حال بررسی مدل‌ها… ${d}/${n} · ${o} فعال`, testDone: (o, d) => `${o} از ${d} مدل جواب دادند؛ سبزها بالای فهرست‌اند.`, netFail: 'اتصال به سرور برقرار نشد (اینترنت/آدرس را بررسی کن).', noActive: 'مدل فعالی پیدا نشد؛ «همه» را ببین یا دوباره بررسی کن.', h_ok: 'کار می‌کند', h_bad: 'خطا داد', h_busy: 'شلوغ', testConn: 'تست اتصال', connOk: n => `متصل است · ${n} مدل`, connBad: e => `وصل نشد: ${e}`, addNewKey: 'افزودن کلید جدید', noKeysYet: 'هنوز کلیدی اضافه نکرده‌ای.', noChatModels: 'مدل چتی برای این کلید پیدا نشد؛ نام مدل را در جستجو بنویس.',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
     apiKey: 'کلید API', save: 'ذخیره', exportChats: 'خروجی گرفتن از گفتگوها (JSON)', wipe: 'پاک کردن همه‌ی داده‌ها',
     privacy: 'کلیدها و گفتگوها فقط روی همین دستگاه ذخیره می‌شوند و کلید فقط به سرور همان سرویس‌دهنده فرستاده می‌شود.',
@@ -47,7 +47,7 @@ const I18N = {
     phImage: 'Describe the image…', phVideo: 'Describe the video…', phTts: 'Text to speak…', videoConfirm: 'Video generation costs more than chat (cents to dollars per clip). Continue?',
     about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
-    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: (p, site) => `Your ${p} balance or free allowance is too low for this model. Pick a free/cheaper model, lower “Max reply length” in Settings, or top up${site ? ' at ' + site : ''}.`, busy: p => `${p} is busy right now (free capacity full). Try again in a few minutes or pick another key/model.`, badKey: p => `${p} rejected the key; check it under Menu → API keys.`, retrying: n => `Server busy; retrying (${n})…`, free: 'free', activeOnly: 'Active', allModels: 'All', testModels: 'Test models', stopTest: 'Stop test', testing: (d, n, o) => `Testing ${d}/${n} — ${o} working…`, testDone: (o, d) => `${o} of ${d} models answered; green ones are on top.`, netFail: 'Could not reach the server (check internet/URL).', noActive: 'No working models known yet; tap “Test models” or see “All”.', h_ok: 'works', h_bad: 'error', h_busy: 'busy', testConn: 'Test connection', connOk: n => `Connected · ${n} models`, connBad: e => `Failed: ${e}`, addNewKey: 'Add new key', noKeysYet: 'No keys yet.', noChatModels: 'No chat models for this key; type a model name in search.',
+    language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: (p, site) => `Your ${p} balance or free allowance is too low for this model. Pick a free/cheaper model, lower “Max reply length” in Settings, or top up${site ? ' at ' + site : ''}.`, busy: p => `${p} is busy right now (free capacity full). Try again in a few minutes or pick another key/model.`, badKey: p => `${p} rejected the key; check it under Menu → API keys.`, retrying: n => `Server busy; retrying (${n})…`, free: 'free', activeOnly: 'Active', allModels: 'All', favsTab: 'Favourites', noFavs: 'No starred models yet; star some in “All”.', checking: 'Checking models…', thinkShort: 'Think', chatBg: 'Chat background', noKeyCloud: 'Add a key first', testModels: 'Test models', stopTest: 'Stop test', testing: (d, n, o) => `Checking models… ${d}/${n} · ${o} working`, testDone: (o, d) => `${o} of ${d} models answered; green ones are on top.`, netFail: 'Could not reach the server (check internet/URL).', noActive: 'No working model found; see “All” or check again.', h_ok: 'works', h_bad: 'error', h_busy: 'busy', testConn: 'Test connection', connOk: n => `Connected · ${n} models`, connBad: e => `Failed: ${e}`, addNewKey: 'Add new key', noKeysYet: 'No keys yet.', noChatModels: 'No chat models for this key; type a model name in search.',
     apiKeys: 'API keys', addKey: 'Add key', editKey: 'Edit key', provider: 'Provider', label: 'Label', baseUrl: 'Base URL',
     apiKey: 'API key', save: 'Save', exportChats: 'Export chats (JSON)', wipe: 'Delete all data',
     privacy: 'Keys and chats are stored only on this device; a key is only sent to its own provider.',
@@ -66,7 +66,7 @@ const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', us
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048 }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048, chatBg: 'plain', tested: {} }, load(LS.settings, {}));
 if (settings.themeV !== 2) { settings.theme = 'dark'; settings.themeV = 2; } // v1.2: dark is the default
 let chats = load(LS.chats, []);
 let modelCache = load(LS.models, {});   // keyId -> [{id, in, out, feats, ctx, pi, po}]
@@ -151,7 +151,7 @@ function renderChatList() {
   });
 }
 
-function renderModelLabel() {
+function renderModelLabel() { syncThinkBtn();
   const c = curChat(); const k = c && keyById(c.keyId);
   $('#modelLabel').textContent = k ? `${c.model || '?'} · ${k.label || PROVIDERS[k.provider].name}` : t('model');
   $('#input').placeholder = k && c.model ? placeholderFor(findModel(k.id, c.model)) : t('placeholder');
@@ -203,12 +203,18 @@ function fillAssistant(bubble, m, streaming) {
   });
 }
 
+const CLOUD = '<svg class="cloud-svg" viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7aa7ff"/><stop offset=".5" stop-color="#b48cff"/><stop offset="1" stop-color="#5ee0c8"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M66 132H196A40 40 0 0 0 204 53A54 54 0 0 0 104 33A42 42 0 0 0 46 76A28 28 0 0 0 66 132Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="222" cy="128" r="6" fill="none" stroke="url(#cg)" stroke-width="1.8"/><circle cx="238" cy="142" r="3.2" fill="none" stroke="url(#cg)" stroke-width="1.6"/></svg>';
 function renderMessages() {
   const box = $('#messages'); box.innerHTML = '';
   const c = curChat();
   (c?.messages || []).forEach(m => box.append(msgEl(m)));
   const empty = $('#empty');
-  if (!c || !c.messages.length) { empty.textContent = settings.keys.length ? t('emptyReady') : t('emptyNoKey'); empty.classList.remove('hidden'); }
+  if (!c || !c.messages.length) {
+    empty.innerHTML = CLOUD + '<div class="cloud-txt"></div>' + (settings.keys.length ? '' : '<p class="cloud-sub"></p>');
+    empty.querySelector('.cloud-txt').textContent = settings.keys.length ? t('emptyReady') : t('noKeyCloud');
+    if (!settings.keys.length) empty.querySelector('.cloud-sub').textContent = t('emptyNoKey');
+    empty.classList.remove('hidden');
+  }
   else empty.classList.add('hidden');
   box.scrollTop = box.scrollHeight;
 }
@@ -362,46 +368,50 @@ function toggleFav(id) { settings.favs = isFav(id) ? settings.favs.filter(x => x
 const fmtPrice = v => v == null ? '' : '$' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace(/0+$/, '').replace(/\.$/, '');
 const fmtCtx = n => !n ? '' : n >= 1e6 ? Math.round(n / 1e6) + 'M' : Math.round(n / 1e3) + 'K';
 
-// v1.5: minimal picker — key chips on top, working models first (green), "active only" by default
-let sheetKeyId = null, showAll = false, testing = null;
+// v1.6: picker — key chips, tabs Active (green only) / All / Favourites; first open auto-checks models
+let sheetKeyId = null, tab = 'active', testing = null;
 const FREE_IDS = { runcrate: ['deepseek-ai/DeepSeek-V4.1-Flash', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'zai-org/GLM-5.3', 'zai-org/GLM-5.3-Flash', 'openai/gpt-oss-120b', 'Qwen/Qwen3.8-Flash'] };
 const isFree = (k, m) => /:free$/i.test(m.id) || (m.pi === 0 && m.po === 0) || (FREE_IDS[k.provider] || []).includes(m.id);
 const isListed = m => !['embed', 'asr'].includes(catsOf(m)[0]);
-// model health per key: 'ok' | 'bad' | 'busy'
 const health = (settings.health ||= {});
+settings.tested ||= {};
 const hOf = (k, id) => (health[k.id] || {})[id];
 function setHealth(keyId, id, v) { (health[keyId] ||= {})[id] = v; persistSettings(); }
-const usable = (k, m) => { const h = hOf(k, m.id); return h === 'ok' || h === 'busy' || (h !== 'bad' && isFree(k, m)); };
 const rank = (k, m) => ({ ok: 0, busy: 1 })[hOf(k, m.id)] ?? (hOf(k, m.id) === 'bad' ? 4 : isFree(k, m) ? 2 : 3);
 
 function openModelSheet() {
-  if (!settings.keys.length) { toast(t('needKey')); return; }   // no key → nothing to pick
+  if (!settings.keys.length) { toast(t('needKey')); return; }
   const c = ensureChat();
   sheetKeyId = (keyById(c.keyId) || keyById(settings.lastKeyId) || settings.keys[0]).id;
   $('#modelSearch').value = ''; $('#modelSearch').placeholder = t('search');
-  $('#modelMsg').textContent = '';
-  $('#chkThinking').checked = !!settings.thinking;
+  $('#modelMsg').textContent = ''; tab = 'active';
   renderModelList();
   $('#modelSheet').classList.remove('hidden');
   settings.keys.forEach(k => { const mc = modelCache[k.id]; if (!mc || (mc.length && typeof mc[0] === 'string')) fetchModels(k); });
+  autoTest();
+}
+// first time a key's list is opened: check its models automatically
+async function autoTest() {
+  const k = keyById(sheetKeyId); if (!k || testing || settings.tested[k.id]) return;
+  for (let i = 0; i < 40 && !modelsFor(k).length; i++) await new Promise(r => setTimeout(r, 250));
+  if (modelsFor(k).length && sheetKeyId === k.id && !$('#modelSheet').classList.contains('hidden')) testModels(k);
 }
 
 function renderChips() {
   const box = $('#catChips'); box.innerHTML = '';
-  settings.keys.forEach(k => {
+  if (settings.keys.length > 1) settings.keys.forEach(k => {
     const b = document.createElement('button'); b.className = 'chip-cat' + (k.id === sheetKeyId ? ' on' : ''); b.dir = 'auto';
     b.innerHTML = ic('key') + '<span></span>'; b.querySelector('span').textContent = k.label || PROVIDERS[k.provider].name;
-    b.onclick = () => { if (testing) testing.stop = true; sheetKeyId = k.id; $('#modelMsg').textContent = ''; renderModelList(); };
+    b.onclick = () => { if (testing) testing.stop = true; sheetKeyId = k.id; $('#modelMsg').textContent = ''; renderModelList(); autoTest(); };
     box.append(b);
   });
+  box.classList.toggle('hidden', settings.keys.length < 2);
   const k = keyById(sheetKeyId);
-  $('#thinkRow').classList.toggle('hidden', !(k && PROVIDERS[k.provider].thinking));
   const tools = $('#modelTools'); tools.innerHTML = '';
-  const tb = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'chip-cat' + (on ? ' on' : ''); b.textContent = txt; b.onclick = fn; tools.append(b); };
-  tb(t('activeOnly'), !showAll, () => { showAll = false; renderModelList(); });
-  tb(t('allModels'), showAll, () => { showAll = true; renderModelList(); });
-  const test = document.createElement('button'); test.className = 'chip-cat test';
-  test.innerHTML = ic(testing ? 'stop' : 'refresh') + '<span></span>'; test.querySelector('span').textContent = testing ? t('stopTest') : t('testModels');
+  const tb = (id, txt, icn) => { const b = document.createElement('button'); b.className = 'tab' + (tab === id ? ' on' : ''); b.innerHTML = (icn ? ic(icn, id === 'favs' && tab === id ? 'filled' : '') : '') + '<span></span>'; b.lastChild.textContent = txt; b.onclick = () => { tab = id; renderModelList(); }; tools.append(b); };
+  tb('active', t('activeOnly'), ''); tb('all', t('allModels'), ''); tb('favs', t('favsTab'), 'star');
+  const test = document.createElement('button'); test.className = 'icon test' + (testing ? ' spinning' : ''); test.title = t('testModels');
+  test.innerHTML = ic(testing ? 'stop' : 'refresh');
   test.onclick = () => testing ? (testing.stop = true) : testModels(k);
   tools.append(test);
 }
@@ -414,7 +424,8 @@ function renderModelList() {
   const all = modelsFor(k);
   let list = all.filter(isListed);
   if (q) list = list.filter(m => m.id.toLowerCase().includes(q));
-  else if (!showAll) list = list.filter(m => usable(k, m));
+  else if (tab === 'active') list = list.filter(m => hOf(k, m.id) === 'ok');
+  else if (tab === 'favs') list = list.filter(m => isFav(m.id));
   list.sort((a, b) => (rank(k, a) - rank(k, b)) || (isFav(b.id) - isFav(a.id)) || a.id.localeCompare(b.id));
   list.forEach(m => {
     const h = hOf(k, m.id);
@@ -425,8 +436,7 @@ function renderModelList() {
     main.innerHTML = '<div class="mid"><span class="dot"></span><span class="nm"></span></div><div class="msub"></div>';
     main.querySelector('.dot').className = 'dot ' + (h || 'none');
     main.querySelector('.nm').textContent = m.id;
-    const bits = [];
-    const kind = catsOf(m)[0];
+    const bits = []; const kind = catsOf(m)[0];
     if (kind !== 'chat') bits.push(t('cat_' + kind));
     if (isFree(k, m)) bits.push(t('free'));
     else if (m.pi != null) bits.push(`${fmtPrice(m.pi)} → ${fmtPrice(m.po)} /1M`);
@@ -442,11 +452,13 @@ function renderModelList() {
     b.textContent = t('useModel', raw); b.onclick = () => pickModel(k.id, raw); box.append(b);
   }
   if (!list.length && !q) {
-    const p = document.createElement('p'); p.className = 'muted small center'; p.textContent = showAll ? t('noChatModels') : t('noActive'); box.append(p);
+    const p = document.createElement('div'); p.className = 'list-empty';
+    if (tab === 'active' && testing) { p.innerHTML = '<span class="spin"></span><span></span>'; p.lastChild.textContent = t('checking'); }
+    else p.textContent = tab === 'favs' ? t('noFavs') : tab === 'active' ? t('noActive') : t('noChatModels');
+    box.append(p);
   }
 }
 
-// Ping each chat model with a 1-token request; working ones go green and to the top.
 async function pingModel(k, id) {
   try {
     const r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key }, body: JSON.stringify({ model: id, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1, stream: false }) });
@@ -458,22 +470,24 @@ async function pingModel(k, id) {
 async function testModels(k) {
   if (!k) return;
   const list = modelsFor(k).filter(m => catsOf(m)[0] === 'chat').sort((a, b) => (isFree(k, b) - isFree(k, a)) || (isFav(b.id) - isFav(a.id)));
-  testing = { stop: false }; const me = testing; let done = 0, ok = 0;
-  const msg = () => { $('#modelMsg').textContent = t('testing', done, list.length, ok); };
-  msg(); renderChips();
-  let i = 0;
-  const worker = async () => {
-    while (!me.stop && i < list.length) {
-      const m = list[i++]; let res = await pingModel(k, m.id);
-      if (res === 'rate') { await new Promise(r => setTimeout(r, 3000)); res = await pingModel(k, m.id); if (res === 'rate') res = 'busy'; }
-      if (res === 'net') { me.stop = true; $('#modelMsg').textContent = t('netFail'); break; }
-      setHealth(k.id, m.id, res); done++; if (res === 'ok') ok++;
-      msg(); if (sheetKeyId === k.id) renderModelList();
-    }
+  testing = { stop: false }; const me = testing; let done = 0, ok = 0, net = false;
+  const msg = () => { if (sheetKeyId === k.id) $('#modelMsg').innerHTML = '<span class="spin"></span><span></span>', $('#modelMsg').lastChild.textContent = t('testing', done, list.length, ok); };
+  msg(); if (sheetKeyId === k.id) renderModelList();
+  const queue = [...list]; const busy = [];
+  const run = async (m, last) => {
+    let res = await pingModel(k, m.id);
+    if (res === 'rate') { await new Promise(r => setTimeout(r, 3000)); res = await pingModel(k, m.id); if (res === 'rate') res = 'busy'; }
+    if (res === 'net') { net = true; me.stop = true; return; }
+    if (res === 'busy' && !last) { busy.push(m); return; }
+    setHealth(k.id, m.id, res); done++; if (res === 'ok') ok++;
+    msg(); if (sheetKeyId === k.id) renderModelList();
   };
-  await Promise.all([worker(), worker(), worker()]);
+  const worker = async (q, last) => { while (!me.stop && q.length) await run(q.shift(), last); };
+  await Promise.all([worker(queue), worker(queue), worker(queue)]);
+  if (!me.stop && busy.length) { await new Promise(r => setTimeout(r, 2000)); await Promise.all([worker(busy, true), worker(busy, true)]); }
+  if (!net && !me.stop) settings.tested[k.id] = Date.now(), persistSettings();
   if (testing === me) testing = null;
-  if (sheetKeyId === k.id) { renderModelList(); if ($('#modelMsg').textContent !== t('netFail')) $('#modelMsg').textContent = t('testDone', ok, done); }
+  if (sheetKeyId === k.id) { $('#modelMsg').textContent = net ? t('netFail') : t('testDone', ok, done); renderModelList(); }
 }
 
 function pickModel(keyId, model) {
@@ -800,7 +814,13 @@ async function send() {
   }
 }
 
+function syncThinkBtn() {
+  const c = curChat(), k = c && keyById(c.keyId);
+  const b = $('#btnThink'); b.classList.toggle('hidden', !(k && PROVIDERS[k.provider].thinking));
+  b.classList.toggle('on', !!settings.thinking);
+}
 function setSending(on) {
+  $('#btnSend').classList.toggle('busy', on);
   const b = $('#btnSend'); b.innerHTML = ic(on ? 'stop' : 'send'); b.classList.toggle('stop', on);
 }
 
@@ -836,27 +856,31 @@ function renderAbout() {
 
 // Keep the whole UI inside the visible area when the phone keyboard opens (no page scroll / pan)
 function fitKeyboard() {
+  // The app box always matches the visible area: keyboard open → composer sits right above it, header stays on top.
   const root = document.documentElement, vv = window.visualViewport;
-  let baseH = window.innerHeight, kb = 0;
+  let raf = 0;
   const fit = () => {
-    const h = vv ? vv.height : window.innerHeight;
-    root.style.setProperty('--app-h', h + 'px');
-    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+    raf = 0;
+    const h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    root.style.setProperty('--app-h', Math.round(h) + 'px');
+    root.style.setProperty('--app-top', Math.round(top) + 'px');
     if (document.activeElement === $('#input')) { const m = $('#messages'); m.scrollTop = m.scrollHeight; }
   };
-  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', () => window.scrollTo(0, 0));
-  window.addEventListener('resize', () => { if (!kb) baseH = Math.max(baseH, window.innerHeight); fit(); });
-  window.addEventListener('orientationchange', () => setTimeout(() => { baseH = window.innerHeight; fit(); }, 300));
-  const KB = window.Capacitor?.Plugins?.Keyboard;   // APK: Capacitor Keyboard plugin gives the real keyboard height
-  if (KB) {
-    const pad = () => root.style.setProperty('--kb', Math.max(0, kb - (baseH - window.innerHeight)) + 'px');
-    KB.addListener('keyboardDidShow', i => { kb = i.keyboardHeight || 0; pad(); fit(); });
-    KB.addListener('keyboardWillHide', () => { kb = 0; root.style.setProperty('--kb', '0px'); fit(); });
-  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  vv?.addEventListener('resize', later); vv?.addEventListener('scroll', later);
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 300));
+  window.addEventListener('scroll', () => { if (window.scrollY) window.scrollTo(0, 0); });
+  $('#input').addEventListener('focus', () => { setTimeout(fit, 60); setTimeout(fit, 350); });
   fit();
 }
 
 function autosize() { const el = $('#input'); el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, window.innerHeight * 0.4) + 'px'; }
+
+function applyBg() {
+  const v = $('#chatView'); ['plain', 'white', 'gray', 'pattern'].forEach(x => v.classList.toggle('bg-' + x, settings.chatBg === x));
+  document.querySelectorAll('#bgPick .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === settings.chatBg));
+}
 
 // ---------- Wire up ----------
 function init() {
@@ -871,7 +895,9 @@ function init() {
   $('#modelSearch').addEventListener('input', renderModelList);
   $('#btnCloseSheet').onclick = closeModelSheet;
   $('#btnRefreshModels').onclick = () => { const k = keyById(sheetKeyId); if (k) fetchModels(k, true); };
-  $('#chkThinking').onchange = e => { settings.thinking = e.target.checked; persistSettings(); };
+  $('#chkThinking').onchange = e => { settings.thinking = e.target.checked; persistSettings(); syncThinkBtn(); };
+  $('#btnThink').onclick = () => { settings.thinking = !settings.thinking; persistSettings(); syncThinkBtn(); toast(t('thinking') + ': ' + (settings.thinking ? '✓' : '✕')); };
+  document.querySelectorAll('#bgPick .sw').forEach(b => b.onclick = () => { settings.chatBg = b.dataset.bg; persistSettings(); applyBg(); });
   $('#btnSend').onclick = send;
   $('#input').addEventListener('input', autosize);
   $('#input').addEventListener('keydown', e => {
@@ -902,7 +928,7 @@ function init() {
   settings.currentChatId = null; ensureChat();
   $('#btnAttach').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
-  applyTheme(); applyLang();
+  applyTheme(); applyLang(); applyBg();
   fitKeyboard();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

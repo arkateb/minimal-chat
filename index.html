@@ -18,16 +18,17 @@
     <header class="bar">
       <button id="btnMenu" class="icon" aria-label="menu" data-ic="menu"></button>
       <button id="btnModel" class="chip" aria-label="model"><span id="modelLabel">—</span><span data-ic="chevron"></span></button>
-      <button id="btnNew" class="icon" aria-label="new" data-ic="plus"></button>
+      <button id="btnNew" class="icon" aria-label="new" data-ic="newchat"></button>
     </header>
     <main id="messages" class="messages"></main>
     <div id="empty" class="empty"></div>
     <footer class="composer">
       <div id="attachBar" class="attach-bar hidden"></div>
       <div class="composer-row">
-        <button id="btnAttach" class="icon attach" aria-label="attach" data-ic="clip"></button>
+        <button id="btnAttach" class="icon attach" aria-label="attach" data-ic="plus"></button>
         <input id="fileInput" type="file" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yaml,.yml,.log,.ini,.srt,text/*">
         <textarea id="input" rows="1" dir="auto"></textarea>
+        <button id="btnThink" class="think-btn hidden" aria-label="thinking"><span data-ic="brain"></span><span data-i18n="thinkShort"></span></button>
         <button id="btnSend" class="send" aria-label="send"></button>
       </div>
     </footer>
@@ -53,14 +54,14 @@
     <div class="sheet-card">
       <div class="row">
         <input id="modelSearch" dir="auto" autocomplete="off">
-        <button id="btnRefreshModels" class="icon" title="refresh" data-ic="refresh"></button>
+        <button id="btnRefreshModels" class="icon hidden" title="refresh" data-ic="refresh"></button>
         <button id="btnCloseSheet" class="icon" title="close" data-ic="close"></button>
       </div>
       <div id="catChips" class="chips"></div>
       <div id="modelTools" class="chips tools"></div>
       <p id="modelMsg" class="muted small"></p>
       <div id="modelList" class="model-list"></div>
-      <label class="switch" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
+      <label class="switch hidden" id="thinkRow"><input type="checkbox" id="chkThinking"> <span data-i18n="thinking"></span></label>
     </div>
   </div>
 
@@ -83,6 +84,14 @@
             <option value="system" data-i18n="themeSystem"></option>
           </select>
         </label>
+        <div class="lbl"><span data-i18n="chatBg"></span>
+          <div id="bgPick" class="bg-pick">
+            <button data-bg="plain" class="sw sw-plain"></button>
+            <button data-bg="white" class="sw sw-white"></button>
+            <button data-bg="gray" class="sw sw-gray"></button>
+            <button data-bg="pattern" class="sw sw-pattern"></button>
+          </div>
+        </div>
         <label><span data-i18n="maxTokens"></span>
           <input id="inpMaxTok" type="number" min="0" step="256" dir="ltr">
           <small class="muted" data-i18n="maxTokensHint"></small>
