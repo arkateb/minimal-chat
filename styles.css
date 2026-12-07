@@ -265,3 +265,19 @@ html[data-theme=light] .sw-pattern{background-color:#f4f5f7;filter:invert(1) hue
 #modelMsg .spin{width:15px;height:15px;border-width:2px}
 .list-empty{display:flex;align-items:center;justify-content:center;gap:10px;padding:26px 14px;color:var(--muted);font-size:14.5px;text-align:center}
 .sheet-card{border-radius:22px 22px 0 0}
+
+/* v1.6.1 monochrome: only connection dots are coloured */
+:root,html[data-theme=dark]{--blue:var(--fg)}
+.send{background:var(--accent);color:var(--accentFg)}
+.send.busy::after{border-top-color:var(--fg);border-right-color:var(--fg)}
+.cloud-svg{filter:none}
+.cloud-txt{background:none;color:var(--fg);-webkit-background-clip:border-box;background-clip:border-box}
+.spin{border-color:color-mix(in srgb,var(--fg) 18%,transparent);border-top-color:var(--fg);border-right-color:var(--fg)}
+.think-btn.on{color:var(--fg);border-color:var(--fg);background:var(--soft)}
+.sw.on{border-color:var(--fg);box-shadow:none}
+.dot.busy{background:var(--muted)}
+.star.on{color:var(--fg)}
+#chatView.bg-white .msg.user .bubble{background:#f0f0f0}
+#chatView.bg-white,#chatView.bg-gray{--blue:#111}
+.msg.error .bubble{color:var(--fg)}
+.kbtn:last-child,.btn.danger{color:var(--fg)!important}

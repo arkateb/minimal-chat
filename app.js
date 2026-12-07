@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -203,7 +203,7 @@ function fillAssistant(bubble, m, streaming) {
   });
 }
 
-const CLOUD = '<svg class="cloud-svg" viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7aa7ff"/><stop offset=".5" stop-color="#b48cff"/><stop offset="1" stop-color="#5ee0c8"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M66 132H196A40 40 0 0 0 204 53A54 54 0 0 0 104 33A42 42 0 0 0 46 76A28 28 0 0 0 66 132Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="222" cy="128" r="6" fill="none" stroke="url(#cg)" stroke-width="1.8"/><circle cx="238" cy="142" r="3.2" fill="none" stroke="url(#cg)" stroke-width="1.6"/></svg>';
+const CLOUD = '<svg class="cloud-svg" viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".5" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity=".9"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M66 132H196A40 40 0 0 0 204 53A54 54 0 0 0 104 33A42 42 0 0 0 46 76A28 28 0 0 0 66 132Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="222" cy="128" r="6" fill="none" stroke="url(#cg)" stroke-width="1.8"/><circle cx="238" cy="142" r="3.2" fill="none" stroke="url(#cg)" stroke-width="1.6"/></svg>';
 function renderMessages() {
   const box = $('#messages'); box.innerHTML = '';
   const c = curChat();
