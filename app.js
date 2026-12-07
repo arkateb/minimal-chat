@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -277,7 +277,8 @@ function renderMessages() {
   const c = curChat();
   (c?.messages || []).forEach(m => box.append(msgEl(m)));
   const empty = $('#empty');
-  if (!c || !c.messages.length) {
+  if (c?.temp && !c.messages.length) empty.classList.add('hidden');
+  else if (!c || !c.messages.length) {
     empty.innerHTML = '<div class="cloud-txt"></div>' + (settings.keys.length ? '' : '<p class="cloud-sub"></p>');
     empty.querySelector('.cloud-txt').textContent = settings.keys.length ? t('emptyReady') : t('noKeyCloud');
     if (!settings.keys.length) empty.querySelector('.cloud-sub').textContent = t('emptyNoKey');
@@ -362,7 +363,9 @@ function saveKey() {
   resetKeyForm();
   persistSettings(); renderAll(); toast(t('saved'));
   const sk = keyById(savedId);
-  testConn(sk).then(r => { if (r.ok && !settings.tested[sk.id] && !testing) testModels(sk); });
+  // new or edited key: refresh its model list and test it right away
+  delete settings.tested[sk.id]; if (settings.health) delete settings.health[sk.id]; persistSettings();
+  testConn(sk).then(r => { if (r.ok) { sheetKeyId = sk.id; testModels(sk); } });
 }
 function resetKeyForm() {
   editingKeyId = null;
@@ -1041,7 +1044,7 @@ function applyBg() {
 function init() {
   renderProviderSelect();
   $('#btnMenu').onclick = openDrawer; $('#scrim').onclick = closeDrawer;
-  $('#btnNew').onclick = newChat; $('#btnNew2').onclick = newChat;
+  $('#btnNew2').onclick = newChat;
   $('#btnTemp').onclick = toggleTemp; $('#btnUpdate').onclick = checkUpdate;
   viewer.wire();
   document.querySelectorAll('.menu-item[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
