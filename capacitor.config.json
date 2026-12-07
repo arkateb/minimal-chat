@@ -2,7 +2,11 @@
   "appId": "ai.minichat.app",
   "appName": "Mini Chat AI",
   "webDir": "www",
-  "server": { "androidScheme": "https" },
+  "server": {
+    "url": "https://arkateb.github.io/minimal-chat/",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
   "android": { "backgroundColor": "#111111" },
   "plugins": { "Keyboard": { "resizeOnFullScreen": true } }
 }

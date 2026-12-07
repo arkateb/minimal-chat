@@ -1,3 +1,4 @@
+@font-face{font-family:Vazirmatn;src:url("vazirmatn.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root{
   --bg:#ffffff;--fg:#111;--muted:#777;--line:#e6e6e6;--soft:#f3f3f3;--accent:#111;--accentFg:#fff;--danger:#c62828;
   --user:#f0f0f0;--code:#f6f6f6;
@@ -281,3 +282,42 @@ html[data-theme=light] .sw-pattern{background-color:#f4f5f7;filter:invert(1) hue
 #chatView.bg-white,#chatView.bg-gray{--blue:#111}
 .msg.error .bubble{color:var(--fg)}
 .kbtn:last-child,.btn.danger{color:var(--fg)!important}
+
+/* v1.7.0 */
+html,body,button,input,textarea,select{font-family:Vazirmatn,"Segoe UI",Roboto,system-ui,sans-serif;font-feature-settings:"ss01"}
+body{font-size:16px;line-height:1.75;font-weight:400}
+.bubble{line-height:1.85}
+.bar h2,.menu-item,.chip{font-weight:500}
+.cloud-txt{margin-top:0;font-size:24px;font-weight:600;letter-spacing:0;animation:none;opacity:.92}
+.cloud-sub{margin-top:10px}
+.bar-end{display:flex;gap:8px;align-items:center}
+#chatView .bar .icon#btnTemp.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.temp-note{display:flex;gap:10px;align-items:flex-start;margin:6px auto 14px;max-width:560px;padding:10px 14px;border:1px dashed var(--muted);border-radius:14px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.temp-note .ic{flex:0 0 18px;width:18px;height:18px;margin-top:3px}
+#chatView.temp .composer-row{border-style:dashed}
+.ver-line{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center}
+.drawer{display:flex;flex-direction:column}
+.chat-list{flex:1;overflow:auto}
+.diag{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.7;max-width:92%}
+.diag:empty{display:none}
+.diag.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-inline-end:8px;vertical-align:-2px;border:2px solid color-mix(in srgb,var(--fg) 18%,transparent);border-top-color:var(--fg);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* image viewer */
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.viewer img{max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain;transform-origin:center;will-change:transform;user-select:none;-webkit-user-drag:none}
+.viewer-x{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;border:0;display:flex;align-items:center;justify-content:center}
+.viewer-x .ic{width:22px;height:22px}
+.att-img,.media{cursor:zoom-in}
+/* themed confirm dialog */
+.dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s ease}
+.dlg-card{width:min(360px,100%);background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .18s ease}
+.dlg-card p{margin:0 0 20px;font-size:16px;line-height:1.8;color:var(--fg)}
+.dlg-btns{display:flex;gap:10px}
+.dlg-btns .btn{flex:1;padding:12px 0;border-radius:14px;font-size:15px;font-weight:500}
+.dlg-btns .btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger-solid{background:var(--fg);color:var(--bg)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.94);opacity:0}}
+/* help */
+.help-item{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.help-item h4{margin:0 0 4px;font-size:15.5px;font-weight:600}
+.help-item p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.8}

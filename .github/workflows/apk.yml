@@ -1,15 +1,18 @@
-name: Build APK
+name: Build apps
+# The apps load the live web app (GitHub Pages), so they update themselves.
+# They only need rebuilding when the app shell changes.
 on:
   push:
     branches: [main]
+    paths: ['capacitor.config.json', 'offline.html', 'desktop/**', '.github/workflows/**']
   workflow_dispatch: {}
 permissions:
   contents: write
 concurrency:
-  group: apk
+  group: apps
   cancel-in-progress: true
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +26,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html app.js md.js icons.js styles.css sw.js manifest.webmanifest *.png www/
+          cp index.html app.js md.js icons.js styles.css sw.js manifest.webmanifest offline.html vazirmatn.woff2 *.png www/
           echo "VER=$(grep -oP "VERSION = '\K[0-9.]+" app.js)" >> "$GITHUB_ENV"
       - name: Capacitor Android project
         run: |
@@ -33,7 +36,7 @@ jobs:
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
           grep -q adjustResize android/app/src/main/AndroidManifest.xml
           npx @capacitor/assets generate --android --iconBackgroundColor '#111111' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#111111' --splashBackgroundColorDark '#111111'
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}0/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
           npx cap sync android
       - name: Build release APK
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
@@ -48,9 +51,54 @@ jobs:
           $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           $BT/apksigner sign --ks release.jks --ks-key-alias minichat --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out MiniChatAI.apk aligned.apk
           $BT/apksigner verify MiniChatAI.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: MiniChatAI.apk
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Windows app
+        shell: bash
+        run: |
+          cp offline.html icon-512.png desktop/
+          cd desktop && mv icon-512.png icon.png
+          VER=$(grep -oP "VERSION = '\K[0-9.]+" ../app.js)
+          npm pkg set version=$VER
+          npm i -D electron@33 electron-builder@25
+          npx electron-builder --win --publish never
+          ls dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win
+          path: |
+            desktop/dist/MiniChatAI-Setup.exe
+            desktop/dist/MiniChatAI-Portable.exe
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: |
+          ls -la out
+          echo "VER=$(grep -oP "VERSION = '\K[0-9.]+" app.js)" >> "$GITHUB_ENV"
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v${{ env.VER }}-${{ github.run_number }}
+          tag_name: v${{ env.VER }}-${{ github.run_number }}
           name: Mini Chat AI ${{ env.VER }} (build ${{ github.run_number }})
-          files: MiniChatAI.apk
+          body: |
+            Android: MiniChatAI.apk · Windows: MiniChatAI-Setup.exe (installer) or MiniChatAI-Portable.exe (no install).
+            The apps load the live app and update themselves; reinstall only when a new build is announced.
+          files: |
+            out/MiniChatAI.apk
+            out/MiniChatAI-Setup.exe
+            out/MiniChatAI-Portable.exe
           make_latest: true

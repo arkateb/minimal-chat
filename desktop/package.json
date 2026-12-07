@@ -1,0 +1,16 @@
+{
+  "name": "mini-chat-ai",
+  "productName": "Mini Chat AI",
+  "version": "1.7.0",
+  "description": "Minimal multi-provider AI chat",
+  "author": "arkateb",
+  "main": "main.js",
+  "build": {
+    "appId": "ai.minichat.app",
+    "productName": "Mini Chat AI",
+    "files": ["main.js", "offline.html", "icon.png"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }], "icon": "icon.png" },
+    "nsis": { "oneClick": true, "artifactName": "MiniChatAI-Setup.exe", "shortcutName": "Mini Chat AI" },
+    "portable": { "artifactName": "MiniChatAI-Portable.exe" }
+  }
+}

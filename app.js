@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -24,7 +24,7 @@ const I18N = {
     noFavs: 'هنوز مدلی ستاره نزدی؛ کنار هر مدل ☆ را بزن.', noneInCat: 'مدلی در این دسته نیست.', thinkingNow: 'مدل در حال فکر کردن…', writing: 'در حال نوشتن…',
     makingImage: 'در حال ساخت تصویر…', makingVideo: 'در حال ساخت ویدیو (چند دقیقه)…', makingAudio: 'در حال ساخت صدا…', download: 'دانلود',
     phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
-    about: 'درباره‌ی ما', history: 'گفتگوها', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
+    about: 'درباره‌ی ما', history: 'تاریخچه گفتگوها', help: 'راهنما', checkUpdate: 'بروزرسانی', upToDate: v => `نسخه‌ی ${v} آخرین نسخه است.`, updating: v => `نسخه‌ی ${v} پیدا شد؛ در حال بروزرسانی…`, updFail: 'بررسی بروزرسانی نشد (اینترنت؟)', verLine: v => `نسخه ${v}`, tempOn: 'چت موقت', tempNote: 'چت موقت: این گفتگو ذخیره نمی‌شود و در تاریخچه نمی‌آید. با بستن برنامه یا گفتگوی جدید پاک می‌شود.', tempOff: 'چت موقت خاموش شد', yes: 'بله', no: 'انصراف', testStopped: 'تست متوقف شد.', diagRun: 'خطا گرفتم؛ در حال بررسی خودکار کلید و مدل‌ها…', diagKeyBad: e => `بررسی خودکار: اتصال کلید برقرار نشد (${e}). کلید را از منو ← کلیدها بررسی کن.`, diagNone: 'بررسی خودکار: کلید سالم است ولی الان هیچ مدلی جواب نداد. چند دقیقه‌ی دیگر امتحان کن.', diagOk: (n, m) => `بررسی خودکار: کلید سالم است و ${n} مدل کار می‌کنند${m ? ' (مثلاً ' + m + ')' : ''}. از فهرست «فعال» یکی را انتخاب کن.`, diagModelOk: 'بررسی خودکار: کلید و این مدل سالم‌اند؛ احتمالاً مشکل موقتی بود، دوباره بفرست.', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
     language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: (p, site) => `موجودی یا سهمیه‌ی رایگان حساب ${p} برای این مدل کافی نیست. یک مدل رایگان/ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا حسابت را${site ? ' در ' + site : ''} شارژ کن.`, busy: p => `سرور ${p} الان شلوغ است (ظرفیت رایگان پر). چند دقیقه‌ی دیگر دوباره بفرست یا کلید/مدل دیگری انتخاب کن.`, badKey: p => `کلید ${p} پذیرفته نشد؛ از منو ← کلیدها آن را بررسی کن.`, retrying: n => `سرور شلوغ است؛ تلاش دوباره (${n})…`, free: 'رایگان', activeOnly: 'فعال', allModels: 'همه', favsTab: 'علاقه‌مندی', noFavs: 'هنوز مدلی ستاره نخورده؛ از «همه» روی ستاره بزن.', checking: 'در حال بررسی مدل‌ها…', thinkShort: 'فکر', chatBg: 'پس‌زمینه‌ی گفتگو', noKeyCloud: 'اول یک کلید اضافه کن', testModels: 'تست مدل‌ها', stopTest: 'توقف تست', testing: (d, n, o) => `در حال بررسی مدل‌ها… ${d}/${n} · ${o} فعال`, testDone: (o, d) => `${o} از ${d} مدل جواب دادند؛ سبزها بالای فهرست‌اند.`, netFail: 'اتصال به سرور برقرار نشد (اینترنت/آدرس را بررسی کن).', noActive: 'مدل فعالی پیدا نشد؛ «همه» را ببین یا دوباره بررسی کن.', h_ok: 'کار می‌کند', h_bad: 'خطا داد', h_busy: 'شلوغ', testConn: 'تست اتصال', connOk: n => `متصل است · ${n} مدل`, connBad: e => `وصل نشد: ${e}`, addNewKey: 'افزودن کلید جدید', noKeysYet: 'هنوز کلیدی اضافه نکرده‌ای.', noChatModels: 'مدل چتی برای این کلید پیدا نشد؛ نام مدل را در جستجو بنویس.',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
@@ -45,7 +45,7 @@ const I18N = {
     noFavs: 'No starred models yet — tap ☆ next to a model.', noneInCat: 'No models in this category.', thinkingNow: 'Model is thinking…', writing: 'Writing…',
     makingImage: 'Generating image…', makingVideo: 'Generating video (a few minutes)…', makingAudio: 'Generating audio…', download: 'Download',
     phImage: 'Describe the image…', phVideo: 'Describe the video…', phTts: 'Text to speak…', videoConfirm: 'Video generation costs more than chat (cents to dollars per clip). Continue?',
-    about: 'About', history: 'Chats', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
+    about: 'About', help: 'Help', checkUpdate: 'Check for updates', upToDate: v => `Version ${v} is the latest.`, updating: v => `Version ${v} found; updating…`, updFail: 'Could not check for updates (offline?)', verLine: v => `Version ${v}`, tempOn: 'Temporary chat', tempNote: 'Temporary chat: this conversation is not saved and won’t appear in history.', tempOff: 'Temporary chat off', yes: 'Yes', no: 'Cancel', testStopped: 'Test stopped.', diagRun: 'Got an error; checking the key and models automatically…', diagKeyBad: e => `Auto-check: the key could not connect (${e}). Check it under Menu → API keys.`, diagNone: 'Auto-check: the key works but no model answered right now. Try again in a few minutes.', diagOk: (n, m) => `Auto-check: the key works and ${n} models answer${m ? ' (e.g. ' + m + ')' : ''}. Pick one from “Active”.`, diagModelOk: 'Auto-check: the key and this model work; probably a temporary problem, send again.', history: 'Chat history', cancel: 'Cancel', search: 'Search models…', useModel: m => `Use “${m}”`, aboutDesc: 'Minimal multi-provider, multi-model AI chat. Everything stays on this device.', version: 'Version', build: 'Build date', providers: 'Providers', keysCount: 'Keys', chatsCount: 'Chats', storage: 'Storage used', platform: 'Running as', source: 'Source code',
     newChat: 'New chat', settings: 'Settings', model: 'Model', key: 'Key', thinking: 'Thinking mode (DeepSeek)', done: 'Done',
     language: 'Language', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', systemPrompt: 'System prompt (optional)', maxTokens: 'Max reply length (tokens)', maxTokensHint: 'Providers reserve the cost of the max reply from your balance; a lower number lets pricey models work on a small balance. 0 = no limit.', lowBalance: (p, site) => `Your ${p} balance or free allowance is too low for this model. Pick a free/cheaper model, lower “Max reply length” in Settings, or top up${site ? ' at ' + site : ''}.`, busy: p => `${p} is busy right now (free capacity full). Try again in a few minutes or pick another key/model.`, badKey: p => `${p} rejected the key; check it under Menu → API keys.`, retrying: n => `Server busy; retrying (${n})…`, free: 'free', activeOnly: 'Active', allModels: 'All', favsTab: 'Favourites', noFavs: 'No starred models yet; star some in “All”.', checking: 'Checking models…', thinkShort: 'Think', chatBg: 'Chat background', noKeyCloud: 'Add a key first', testModels: 'Test models', stopTest: 'Stop test', testing: (d, n, o) => `Checking models… ${d}/${n} · ${o} working`, testDone: (o, d) => `${o} of ${d} models answered; green ones are on top.`, netFail: 'Could not reach the server (check internet/URL).', noActive: 'No working model found; see “All” or check again.', h_ok: 'works', h_bad: 'error', h_busy: 'busy', testConn: 'Test connection', connOk: n => `Connected · ${n} models`, connBad: e => `Failed: ${e}`, addNewKey: 'Add new key', noKeysYet: 'No keys yet.', noChatModels: 'No chat models for this key; type a model name in search.',
     apiKeys: 'API keys', addKey: 'Add key', editKey: 'Edit key', provider: 'Provider', label: 'Label', baseUrl: 'Base URL',
@@ -78,7 +78,7 @@ const $ = s => document.querySelector(s);
 const t = (k, ...a) => { const v = (I18N[settings.lang] || I18N.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const persistSettings = () => save(LS.settings, settings);
-const persistChats = () => save(LS.chats, chats);
+const persistChats = () => save(LS.chats, chats.filter(c => !c.temp));
 const keyById = id => settings.keys.find(k => k.id === id);
 const baseOf = k => (k.provider === 'custom' ? k.base : PROVIDERS[k.provider].base).replace(/\/+$/, '');
 const curChat = () => chats.find(c => c.id === settings.currentChatId);
@@ -87,6 +87,64 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2200);
 }
+
+// themed confirm dialog (replaces window.confirm)
+function ask(msg, { danger = false, ok } = {}) {
+  return new Promise(res => {
+    const d = $('#dlg'); $('#dlgMsg').textContent = msg;
+    const y = $('#dlgYes'), n = $('#dlgNo');
+    y.textContent = ok || (danger ? t('del') : t('yes')); n.textContent = t('no');
+    y.classList.toggle('danger-solid', danger);
+    const done = v => { d.classList.add('hidden'); y.onclick = n.onclick = d.onclick = null; res(v); };
+    y.onclick = () => done(true); n.onclick = () => done(false);
+    d.onclick = e => { if (e.target === d) done(false); };
+    d.classList.remove('hidden'); setTimeout(() => y.focus(), 30);
+  });
+}
+
+// full-screen image viewer: fits the screen, pinch / double-tap to zoom, drag to pan, X or back to close
+const viewer = (() => {
+  let sc = 1, tx = 0, ty = 0, pts = new Map(), start = null, lastTap = 0, open = false;
+  const img = () => $('#viewerImg');
+  const apply = () => { img().style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
+  const reset = () => { sc = 1; tx = ty = 0; apply(); };
+  const show = src => { if (!src) return; img().src = src; reset(); $('#viewer').classList.remove('hidden'); if (!open) { open = true; history.pushState({ v: 'viewer' }, ''); } };
+  const hide = fromPop => { if (!open) return; open = false; $('#viewer').classList.add('hidden'); img().removeAttribute('src'); if (!fromPop) history.back(); };
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  function wire() {
+    const v = $('#viewer'), im = img();
+    $('#viewerClose').onclick = e => { e.stopPropagation(); hide(); };
+    v.addEventListener('pointerdown', e => {
+      if (e.target.closest('#viewerClose')) return;
+      v.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      start = { sc, tx, ty, d: pts.size === 2 ? dist() : 0, x: e.clientX, y: e.clientY, moved: false };
+    });
+    v.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !start) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && start.d) { sc = Math.min(6, Math.max(1, start.sc * dist() / start.d)); start.moved = true; }
+      else if (pts.size === 1 && sc > 1) { tx = start.tx + e.clientX - start.x; ty = start.ty + e.clientY - start.y; start.moved = true; }
+      else if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 8) start.moved = true;
+      apply();
+    });
+    const up = e => {
+      pts.delete(e.pointerId);
+      if (pts.size === 1) { const p = [...pts.values()][0]; start = { sc, tx, ty, d: 0, x: p.x, y: p.y, moved: true }; return; }
+      if (pts.size) return;
+      if (sc <= 1.02) { sc = 1; tx = ty = 0; apply(); }
+      if (start && !start.moved) {
+        const now = Date.now();
+        if (now - lastTap < 300) { if (sc > 1) reset(); else { sc = 2.5; apply(); } lastTap = 0; }
+        else { lastTap = now; if (e.target !== im && sc === 1) setTimeout(() => { if (lastTap === now) hide(); }, 300); }
+      }
+      start = null;
+    };
+    v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+    v.addEventListener('wheel', e => { e.preventDefault(); sc = Math.min(6, Math.max(1, sc * (e.deltaY < 0 ? 1.15 : 0.87))); if (sc === 1) tx = ty = 0; apply(); }, { passive: false });
+    document.addEventListener('keydown', e => { if (open && e.key === 'Escape') hide(); });
+  }
+  return { show, hide, wire, get open() { return open; } };
+})();
 
 // ---------- Theme / language ----------
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -108,11 +166,15 @@ function applyLang() {
 }
 
 // ---------- Chats ----------
-function newChat(quiet) {
+function newChat(quiet, temp) {
+  if (quiet && quiet.type) quiet = false;   // called as a click handler
   const cur = curChat();
-  if (cur && !cur.messages.length) { if (quiet !== true) { closeDrawer(); $('#input').focus(); } return; } // reuse empty chat
+  if (cur && cur.temp && !temp) { chats = chats.filter(c => c !== cur); settings.currentChatId = null; }
+  else if (cur && !cur.messages.length && !!cur.temp === !!temp) { if (quiet !== true) { closeDrawer(); $('#input').focus(); } return; } // reuse empty chat
   const k = keyById(settings.lastKeyId) || settings.keys[0];
   const c = { id: uid(), title: '', keyId: k?.id || null, model: settings.lastModel || (k ? PROVIDERS[k.provider].models[0] || '' : ''), messages: [], created: Date.now(), updated: Date.now() };
+  if (temp) c.temp = true;
+  chats = chats.filter(x => x.messages.length && !x.temp);   // drop leftover empty / temporary chats
   chats.unshift(c); settings.currentChatId = c.id;
   persistChats(); persistSettings();
   if (quiet === true) return;
@@ -124,8 +186,14 @@ function ensureChat() {
   return curChat();
 }
 
-function deleteChat(id) {
-  if (!confirm(t('confirmDel'))) return;
+function toggleTemp() {
+  const cur = curChat();
+  if (cur?.temp) { newChat(); toast(t('tempOff')); }
+  else { newChat(false, true); }
+}
+
+async function deleteChat(id) {
+  if (!await ask(t('confirmDel'), { danger: true })) return;
   const dead = chats.find(c => c.id === id);
   (dead?.messages || []).forEach(m => [...(m.media || []), ...(m.att || [])].forEach(md => md.id && idb.del(md.id).catch(() => {})));
   chats = chats.filter(c => c.id !== id);
@@ -139,7 +207,7 @@ function renderAll() { renderChatList(); renderModelLabel(); renderMessages(); r
 
 function renderChatList() {
   const ul = $('#chatList'); ul.innerHTML = '';
-  chats.filter(c => c.messages.length).forEach(c => {
+  chats.filter(c => c.messages.length && !c.temp).forEach(c => {
     const li = document.createElement('li');
     if (c.id === settings.currentChatId) li.className = 'active';
     const b = document.createElement('button'); b.className = 't'; b.dir = 'auto';
@@ -149,6 +217,7 @@ function renderChatList() {
     d.onclick = () => deleteChat(c.id);
     li.append(b, d); ul.append(li);
   });
+  $('#verLine').textContent = t('verLine', VERSION);
 }
 
 function renderModelLabel() { syncThinkBtn();
@@ -197,25 +266,27 @@ function fillAssistant(bubble, m, streaming) {
     a.download = `${md.type}-${Date.now()}.${md.type === 'image' ? 'png' : md.type === 'audio' ? 'mp3' : 'mp4'}`;
     const set = u => { el.src = u; a.href = u; };
     if (md.url) set(md.url); else mediaURL(md.id).then(u => u ? set(u) : (el.alt = '(missing)'));
-    if (md.type === 'image') el.onclick = () => window.open(el.src, '_blank');
+    if (md.type === 'image') el.onclick = () => viewer.show(el.src);
     const box = document.createElement('div'); box.className = 'media-box'; box.append(el, a);
     bubble.append(box);
   });
 }
 
-const CLOUD = '<svg class="cloud-svg" viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".5" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity=".9"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".07"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs><path d="M66 132H196A40 40 0 0 0 204 53A54 54 0 0 0 104 33A42 42 0 0 0 46 76A28 28 0 0 0 66 132Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="222" cy="128" r="6" fill="none" stroke="url(#cg)" stroke-width="1.8"/><circle cx="238" cy="142" r="3.2" fill="none" stroke="url(#cg)" stroke-width="1.6"/></svg>';
 function renderMessages() {
   const box = $('#messages'); box.innerHTML = '';
   const c = curChat();
   (c?.messages || []).forEach(m => box.append(msgEl(m)));
   const empty = $('#empty');
   if (!c || !c.messages.length) {
-    empty.innerHTML = CLOUD + '<div class="cloud-txt"></div>' + (settings.keys.length ? '' : '<p class="cloud-sub"></p>');
+    empty.innerHTML = '<div class="cloud-txt"></div>' + (settings.keys.length ? '' : '<p class="cloud-sub"></p>');
     empty.querySelector('.cloud-txt').textContent = settings.keys.length ? t('emptyReady') : t('noKeyCloud');
     if (!settings.keys.length) empty.querySelector('.cloud-sub').textContent = t('emptyNoKey');
     empty.classList.remove('hidden');
   }
   else empty.classList.add('hidden');
+  if (c?.temp) { const n = document.createElement('div'); n.className = 'temp-note'; n.innerHTML = ic('temp') + '<span></span>'; n.lastChild.textContent = t('tempNote'); box.prepend(n); }
+  $('#btnTemp').classList.toggle('on', !!c?.temp);
+  $('#chatView').classList.toggle('temp', !!c?.temp);
   box.scrollTop = box.scrollHeight;
 }
 
@@ -244,8 +315,8 @@ function renderKeys() {
     mk('plug', t('testConn'), () => testConn(k));
     if (PROVIDERS[k.provider].balance) mk('wallet', t('check'), () => checkBalance(k, bal, usageLine));
     mk('pencil', t('edit'), () => startEditKey(k));
-    mk('trash', t('del'), () => {
-      if (!confirm(t('confirmDelKey'))) return;
+    mk('trash', t('del'), async () => {
+      if (!await ask(t('confirmDelKey'), { danger: true })) return;
       settings.keys = settings.keys.filter(x => x.id !== k.id); delete modelCache[k.id]; save(LS.models, modelCache);
       persistSettings(); renderAll();
     });
@@ -261,9 +332,9 @@ async function testConn(k) {
     if (!r.ok) { let d = ''; try { const j = await r.json(); d = j.error?.message || j.message || ''; } catch {} throw new Error('HTTP ' + r.status + (d ? ' · ' + String(d).slice(0, 80) : '')); }
     const j = await r.json(); const n = (j.data || j.models || []).length;
     connState[k.id] = { cls: 'ok', text: t('connOk', n) };
-    delete modelCache[k.id]; fetchModels(k);
-  } catch (e) { connState[k.id] = { cls: 'bad', text: t('connBad', e.message === 'Failed to fetch' ? 'network/CORS' : e.message) }; }
-  renderKeys();
+    delete modelCache[k.id]; await fetchModels(k);
+    renderKeys(); return { ok: true };
+  } catch (e) { const em = e.message === 'Failed to fetch' ? 'network/CORS' : e.message; connState[k.id] = { cls: 'bad', text: t('connBad', em) }; renderKeys(); return { ok: false, err: em }; }
 }
 function showKeyForm(on) {
   $('#keyForm').classList.toggle('hidden', !on); $('#btnShowAdd').classList.toggle('hidden', on);
@@ -290,7 +361,8 @@ function saveKey() {
   const savedId = editingKeyId || settings.keys[settings.keys.length - 1].id;
   resetKeyForm();
   persistSettings(); renderAll(); toast(t('saved'));
-  testConn(keyById(savedId));
+  const sk = keyById(savedId);
+  testConn(sk).then(r => { if (r.ok && !settings.tested[sk.id] && !testing) testModels(sk); });
 }
 function resetKeyForm() {
   editingKeyId = null;
@@ -388,7 +460,6 @@ function openModelSheet() {
   renderModelList();
   $('#modelSheet').classList.remove('hidden');
   settings.keys.forEach(k => { const mc = modelCache[k.id]; if (!mc || (mc.length && typeof mc[0] === 'string')) fetchModels(k); });
-  autoTest();
 }
 // first time a key's list is opened: check its models automatically
 async function autoTest() {
@@ -402,7 +473,7 @@ function renderChips() {
   if (settings.keys.length > 1) settings.keys.forEach(k => {
     const b = document.createElement('button'); b.className = 'chip-cat' + (k.id === sheetKeyId ? ' on' : ''); b.dir = 'auto';
     b.innerHTML = ic('key') + '<span></span>'; b.querySelector('span').textContent = k.label || PROVIDERS[k.provider].name;
-    b.onclick = () => { if (testing) testing.stop = true; sheetKeyId = k.id; $('#modelMsg').textContent = ''; renderModelList(); autoTest(); };
+    b.onclick = () => { if (testing) testing.stop = true; sheetKeyId = k.id; $('#modelMsg').textContent = ''; renderModelList(); };
     box.append(b);
   });
   box.classList.toggle('hidden', settings.keys.length < 2);
@@ -412,7 +483,7 @@ function renderChips() {
   tb('active', t('activeOnly'), ''); tb('all', t('allModels'), ''); tb('favs', t('favsTab'), 'star');
   const test = document.createElement('button'); test.className = 'icon test' + (testing ? ' spinning' : ''); test.title = t('testModels');
   test.innerHTML = ic(testing ? 'stop' : 'refresh');
-  test.onclick = () => testing ? (testing.stop = true) : testModels(k);
+  test.onclick = () => testing ? stopTest() : testModels(k);
   tools.append(test);
 }
 
@@ -459,35 +530,65 @@ function renderModelList() {
   }
 }
 
-async function pingModel(k, id) {
+function stopTest() {
+  if (!testing) return;
+  testing.stop = true; testing.ac.abort(); testing = null;
+  $('#modelMsg').textContent = t('testStopped'); renderModelList();
+}
+async function pingModel(k, id, signal) {
   try {
-    const r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key }, body: JSON.stringify({ model: id, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1, stream: false }) });
+    const r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key }, body: JSON.stringify({ model: id, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1, stream: false }) });
     if (r.ok) return 'ok';
     if ([429, 503, 529].includes(r.status)) return r.status === 429 ? 'rate' : 'busy';
     return 'bad';
-  } catch { return 'net'; }
+  } catch (e) { return signal?.aborted ? 'stop' : 'net'; }
 }
 async function testModels(k) {
   if (!k) return;
+  if (testing) stopTest();
   const list = modelsFor(k).filter(m => catsOf(m)[0] === 'chat').sort((a, b) => (isFree(k, b) - isFree(k, a)) || (isFav(b.id) - isFav(a.id)));
-  testing = { stop: false }; const me = testing; let done = 0, ok = 0, net = false;
-  const msg = () => { if (sheetKeyId === k.id) $('#modelMsg').innerHTML = '<span class="spin"></span><span></span>', $('#modelMsg').lastChild.textContent = t('testing', done, list.length, ok); };
+  testing = { stop: false, ac: new AbortController(), keyId: k.id }; const me = testing; let done = 0, ok = 0, net = false;
+  const msg = () => { if (!me.stop && sheetKeyId === k.id) $('#modelMsg').innerHTML = '<span class="spin"></span><span></span>', $('#modelMsg').lastChild.textContent = t('testing', done, list.length, ok); };
   msg(); if (sheetKeyId === k.id) renderModelList();
   const queue = [...list]; const busy = [];
   const run = async (m, last) => {
-    let res = await pingModel(k, m.id);
-    if (res === 'rate') { await new Promise(r => setTimeout(r, 3000)); res = await pingModel(k, m.id); if (res === 'rate') res = 'busy'; }
+    let res = await pingModel(k, m.id, me.ac.signal);
+    if (res === 'rate' && !me.stop) { await new Promise(r => setTimeout(r, 3000)); res = me.stop ? 'stop' : await pingModel(k, m.id, me.ac.signal); if (res === 'rate') res = 'busy'; }
+    if (me.stop || res === 'stop') return;
     if (res === 'net') { net = true; me.stop = true; return; }
     if (res === 'busy' && !last) { busy.push(m); return; }
     setHealth(k.id, m.id, res); done++; if (res === 'ok') ok++;
-    msg(); if (sheetKeyId === k.id) renderModelList();
+    msg(); if (!me.stop && sheetKeyId === k.id) renderModelList();
   };
   const worker = async (q, last) => { while (!me.stop && q.length) await run(q.shift(), last); };
   await Promise.all([worker(queue), worker(queue), worker(queue)]);
   if (!me.stop && busy.length) { await new Promise(r => setTimeout(r, 2000)); await Promise.all([worker(busy, true), worker(busy, true)]); }
   if (!net && !me.stop) settings.tested[k.id] = Date.now(), persistSettings();
+  if (me.stop && !net) return { stopped: true };
   if (testing === me) testing = null;
   if (sheetKeyId === k.id) { $('#modelMsg').textContent = net ? t('netFail') : t('testDone', ok, done); renderModelList(); }
+  return { net, ok, done };
+}
+// first launch: check each key's models once in the background (later only by the button or after an error)
+async function bootTest() {
+  for (const k of [...settings.keys]) {
+    if (settings.tested[k.id]) continue;
+    const mc = modelCache[k.id]; if (!mc || !mc.length || typeof mc[0] === 'string') await fetchModels(k);
+    if (modelsFor(k).length) { const r = await testModels(k); if (r?.stopped) return; }
+  }
+}
+// after a failed chat: check the key, then the models, and tell the user what works
+async function diagnose(k, model, note) {
+  note.textContent = t('diagRun'); note.classList.add('busy');
+  const c = await testConn(k);
+  if (!c.ok) { note.classList.remove('busy'); note.textContent = t('diagKeyBad', c.err); return; }
+  const r = await testModels(k);
+  note.classList.remove('busy');
+  if (!r || r.stopped) { note.textContent = ''; return; }
+  if (r.net) { note.textContent = t('netFail'); return; }
+  if (hOf(k, model) === 'ok') { note.textContent = t('diagModelOk'); return; }
+  const good = modelsFor(k).filter(m => hOf(k, m.id) === 'ok');
+  note.textContent = good.length ? t('diagOk', good.length, good[0].id) : t('diagNone');
 }
 
 function pickModel(keyId, model) {
@@ -669,7 +770,7 @@ function renderAtt(m, bubble) {
   if (!m.att?.length) return;
   const box = document.createElement('div'); box.className = 'att-list';
   m.att.forEach(a => {
-    if (a.type === 'image') { const im = document.createElement('img'); im.className = 'att-img'; mediaURL(a.id).then(u => { if (u) im.src = u; }); im.onclick = () => window.open(im.src, '_blank'); box.append(im); }
+    if (a.type === 'image') { const im = document.createElement('img'); im.className = 'att-img'; mediaURL(a.id).then(u => { if (u) im.src = u; }); im.onclick = () => viewer.show(im.src); box.append(im); }
     else { const d = document.createElement('div'); d.className = 'att-file'; d.innerHTML = ic('file'); const n = document.createElement('span'); n.dir = 'ltr'; n.textContent = a.name; d.append(n); box.append(d); }
   });
   bubble.prepend(box);
@@ -687,7 +788,7 @@ async function send() {
   const kind = kindOf(mInfo);
   if (pending.length && kind !== 'chat') { toast(t('noAttachMedia')); return; }
   if (pending.some(p => p.type === 'image') && mInfo.in && !mInfo.in.includes('image')) { toast(t('noVision')); return; }
-  if (kind === 'video' && !confirm(t('videoConfirm'))) return;
+  if (kind === 'video' && !await ask(t('videoConfirm'), { ok: t('yes') })) return;
 
   const um = kind === 'chat' ? { role: 'user', content: text } : { role: 'user', content: text, kind };
   if (pending.length) {
@@ -712,14 +813,18 @@ async function send() {
   const setCap = s => { status.querySelector('.cap').textContent = s; };
   setSending(true);
   controller = new AbortController();
-  const box = $('#messages'); box.scrollTop = box.scrollHeight;
+  const box = $('#messages');
+  // like ChatGPT: the new question goes to the top of the screen and the answer grows under it; no auto-scroll
+  const qEl = node.previousElementSibling;
+  const room = () => Math.max(0, box.clientHeight - (qEl ? qEl.offsetHeight : 0) - 32);
+  node.style.minHeight = room() + 'px';
+  box.scrollTop = Math.max(0, (qEl ? qEl.offsetTop : node.offsetTop) - box.offsetTop - 12);
 
   let raf = 0;
   const paint = () => {
-    raf = 0; const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    raf = 0;
     fillAssistant(bubble, am, true);
     status.classList.toggle('hidden', !!am.content);        // answer started → hide spinner
-    if (stick) box.scrollTop = box.scrollHeight;
   };
   const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
 
@@ -809,8 +914,11 @@ async function send() {
       save(LS.usage, usage);
     }
     c.updated = Date.now(); persistChats();
-    node.replaceWith(msgEl(am));
-    box.scrollTop = box.scrollHeight;
+    const keep = box.scrollTop, fresh = msgEl(am); fresh.style.minHeight = node.style.minHeight;
+    node.replaceWith(fresh); box.scrollTop = keep;
+    if (am.error && !/HTTP (529|503)|شلوغ|busy/i.test(am.content)) {
+      const n = document.createElement('div'); n.className = 'diag'; fresh.append(n); diagnose(k, c.model, n);
+    }
   }
 }
 
@@ -825,7 +933,7 @@ function setSending(on) {
 }
 
 // ---------- Views ----------
-const VIEWS = ['chat', 'settings', 'keys', 'about'];
+const VIEWS = ['chat', 'settings', 'keys', 'about', 'help'];
 let currentView = 'chat';
 function setView(name) {
   currentView = name;
@@ -833,11 +941,58 @@ function setView(name) {
   if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; }
   if (name === 'keys') { renderKeys(); resetKeyForm(); }
   if (name === 'about') renderAbout();
+  if (name === 'help') renderHelp();
   if (name === 'chat') renderAll();
 }
 function go(name) { closeDrawer(); if (name !== 'chat') { history.pushState({ v: name }, ''); } setView(name); }
 function openDrawer() { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); }
 function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); }
+
+const HELP = {
+  fa: [
+    ['شروع', 'از منو ← «کلیدهای API» یک کلید اضافه کن (مثلاً Token Harbor یا Runcrate). کلید فقط روی همین گوشی می‌ماند.'],
+    ['انتخاب مدل', 'روی نام مدل بالای صفحه بزن. «فعال» مدل‌هایی است که واقعاً جواب می‌دهند، «همه» کل فهرست و «علاقه‌مندی» مدل‌های ستاره‌دار. دکمه‌ی چرخشی دوباره همه را تست می‌کند.'],
+    ['گفتگو', 'بنویس و دکمه‌ی آبی را بزن؛ موقع جواب‌دادن همان دکمه «توقف» است. با + عکس، PDF یا فایل متنی پیوست کن. روی عکس بزن تا بزرگ شود؛ با دو انگشت زوم کن.'],
+    ['چت موقت', 'دکمه‌ی حباب نقطه‌چین بالای صفحه: گفتگو ذخیره نمی‌شود و در تاریخچه نمی‌آید.'],
+    ['تاریخچه', 'از منوی سه‌خط گفتگوهای قبلی را باز یا پاک کن. «گفتگوی جدید» صفحه‌ی خالی باز می‌کند.'],
+    ['تنظیمات', 'زبان، پوسته، پس‌زمینه‌ی گفتگو، حداکثر طول پاسخ و پیام سیستمی.'],
+    ['خطا', 'اگر خطا بیاید، برنامه خودش کلید و مدل‌ها را بررسی می‌کند و می‌گوید کدام کار می‌کنند.'],
+    ['بروزرسانی', 'از منو ← «بروزرسانی». برنامه خودش هم نسخه‌ی تازه را می‌گیرد.'],
+  ],
+  en: [
+    ['Start', 'Menu → API keys → add a key (e.g. Token Harbor or Runcrate). Keys stay on this device.'],
+    ['Models', 'Tap the model name at the top. “Active” = models that really answer, “All” = full list, “Favourites” = starred. The circular button re-tests them.'],
+    ['Chat', 'Type and tap the blue button; while answering it becomes Stop. Use + to attach images, PDFs or text files. Tap an image to view it; pinch to zoom.'],
+    ['Temporary chat', 'The dashed bubble at the top: the chat is not saved and not shown in history.'],
+    ['History', 'Open or delete earlier chats from the menu. “New chat” starts fresh.'],
+    ['Settings', 'Language, theme, chat background, max reply length and system prompt.'],
+    ['Errors', 'On an error the app checks the key and models by itself and tells you what works.'],
+    ['Updates', 'Menu → Check for updates. The app also updates itself.'],
+  ],
+};
+function renderHelp() {
+  const b = $('#helpBody'); b.innerHTML = '';
+  (HELP[settings.lang] || HELP.en).forEach(([h, p]) => { const d = document.createElement('div'); d.className = 'help-item'; d.innerHTML = '<h4></h4><p></p>'; d.firstChild.textContent = h; d.lastChild.textContent = p; b.append(d); });
+  const v = document.createElement('p'); v.className = 'muted small center'; v.textContent = t('verLine', VERSION); b.append(v);
+}
+
+const UPDATE_URL = 'https://arkateb.github.io/minimal-chat/version.json';
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function checkUpdate() {
+  closeDrawer();
+  try {
+    const j = await (await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (!newer(j.version, VERSION)) return toast(t('upToDate', VERSION));
+    toast(t('updating', j.version));
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) { await reg.update().catch(() => {}); }
+    if (location.hostname === 'arkateb.github.io') {
+      // drop the cached shell so the next load fetches every file fresh
+      const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k)));
+      setTimeout(() => location.reload(), 600);
+    } else toast(t('updating', j.version) + ' github.com/arkateb/minimal-chat/releases');
+  } catch { toast(t('updFail')); }
+}
 
 function renderAbout() {
   const bytes = Object.values(LS).reduce((n, k) => n + (localStorage.getItem(k) || '').length * 2, 0);
@@ -887,9 +1042,11 @@ function init() {
   renderProviderSelect();
   $('#btnMenu').onclick = openDrawer; $('#scrim').onclick = closeDrawer;
   $('#btnNew').onclick = newChat; $('#btnNew2').onclick = newChat;
-  document.querySelectorAll('.menu-item').forEach(b => b.onclick = () => go(b.dataset.go));
+  $('#btnTemp').onclick = toggleTemp; $('#btnUpdate').onclick = checkUpdate;
+  viewer.wire();
+  document.querySelectorAll('.menu-item[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   document.querySelectorAll('.back').forEach(b => b.onclick = () => history.back());
-  window.addEventListener('popstate', () => { if (currentView !== 'chat') setView('chat'); });
+  window.addEventListener('popstate', () => { if (viewer.open) return viewer.hide(true); if (!$('#dlg').classList.contains('hidden')) return $('#dlgNo').click(); if (currentView !== 'chat') setView('chat'); });
   $('#btnModel').onclick = openModelSheet;
   $('#modelSheet').onclick = e => { if (e.target.id === 'modelSheet') closeModelSheet(); };
   $('#modelSearch').addEventListener('input', renderModelList);
@@ -916,20 +1073,21 @@ function init() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chats-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
-  $('#btnWipe').onclick = () => {
-    if (!confirm(t('confirmWipe'))) return;
+  $('#btnWipe').onclick = async () => {
+    if (!await ask(t('confirmWipe'), { danger: true })) return;
     Object.values(LS).forEach(k => localStorage.removeItem(k)); idb.clear().catch(() => {}).finally(() => location.reload());
   };
 
   document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
   setSending(false);
   // every launch starts on a fresh chat; earlier chats stay in history
-  chats = chats.filter(c => c.messages.length); persistChats();
+  chats = chats.filter(c => c.messages.length && !c.temp); persistChats();
   settings.currentChatId = null; ensureChat();
   $('#btnAttach').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
   applyTheme(); applyLang(); applyBg();
   fitKeyboard();
+  setTimeout(bootTest, 1500);
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const hadController = !!navigator.serviceWorker.controller;
