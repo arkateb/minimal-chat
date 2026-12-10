@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -33,7 +33,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: () => 'در حال جستجوی وب…', webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: () => 'در حال جستجوی وب…', webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری', fontSize: 'اندازه‌ی متن', fontPreview: 'نمونه‌ی متن گفتگو با این اندازه. Sample text.', cut: 'برش', paste: 'چسباندن', selectAll: 'انتخاب همه', pasteFail: 'اجازه‌ی چسباندن داده نشد؛ از کلیپ‌بورد صفحه‌کلید استفاده کن.',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: () => 'Searching the web…', webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: () => 'Searching the web…', webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar', fontSize: 'Text size', fontPreview: 'Sample chat text at this size.', cut: 'Cut', paste: 'Paste', selectAll: 'Select all', pasteFail: 'Paste was not allowed; use the keyboard clipboard.',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -66,7 +66,7 @@ const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', us
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048, limitTok: false, memory: true, chatBg: 'pattern', tested: {} }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048, limitTok: false, memory: true, chatBg: 'pattern', fontScale: 1, tested: {} }, load(LS.settings, {}));
 if ((settings.uiV || 0) < 19) { settings.chatBg = 'pattern'; settings.limitTok = false; settings.uiV = 19; localStorage.setItem(LS.settings, JSON.stringify(settings)); } // v1.9: pattern bg + unlimited replies by default
 let memory = load(LS.memory, []);
 const saveMemory = () => localStorage.setItem(LS.memory, JSON.stringify(memory));
@@ -1289,6 +1289,65 @@ function applyBg() {
   document.querySelectorAll('#bgPick .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === settings.chatBg));
 }
 
+// ---------- Text size ----------
+const FS_STEPS = [0.85, 0.92, 1, 1.1, 1.2, 1.32, 1.45];
+function applyFont() {
+  const v = FS_STEPS.includes(settings.fontScale) ? settings.fontScale : 1;
+  document.documentElement.style.setProperty('--fs', v);
+  const el = $('#fsVal'); if (el) el.textContent = Math.round(v * 100) + '%';
+  const d = $('#fsDown'), u = $('#fsUp'); if (d) d.disabled = v === FS_STEPS[0]; if (u) u.disabled = v === FS_STEPS[FS_STEPS.length - 1];
+}
+function stepFont(dir) {
+  let i = FS_STEPS.indexOf(settings.fontScale); if (i < 0) i = 2;
+  i = Math.min(FS_STEPS.length - 1, Math.max(0, i + dir)); settings.fontScale = FS_STEPS[i]; persistSettings(); applyFont();
+}
+
+// ---------- Cut / copy / paste menu (right-click in the Windows app, long-press on phones) ----------
+const IS_ELECTRON = /Electron/.test(navigator.userAgent);
+const FIELD_SEL = 'textarea,input:not([type]),input[type=text],input[type=search],input[type=url],input[type=email],input[type=number],input[type=password]';
+function hideCtx() { $('#ctxMenu')?.remove(); }
+function showCtx(x, y, field, bub) {
+  hideCtx();
+  const m = document.createElement('div'); m.id = 'ctxMenu'; m.className = 'ctx-menu';
+  const add = (label, fn, on = true) => { const b = document.createElement('button'); b.textContent = label; b.disabled = !on; b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => { hideCtx(); fn(); }; m.append(b); };
+  const fire = f => f.dispatchEvent(new Event('input', { bubbles: true }));
+  if (field) {
+    const s = field.selectionStart ?? 0, e = field.selectionEnd ?? 0, has = e > s && field.type !== 'password';
+    const sel = has ? field.value.slice(s, e) : '';
+    add(t('cut'), () => { copyText(sel); field.focus(); field.setRangeText('', s, e, 'end'); fire(field); }, has && !field.readOnly);
+    add(t('copy'), () => copyText(sel).then(() => toast(t('copied'))), has);
+    add(t('paste'), async () => {
+      field.focus();
+      let txt = null; try { txt = await navigator.clipboard.readText(); } catch {}
+      if (txt == null) { try { if (document.execCommand('paste')) return; } catch {} return toast(t('pasteFail')); }
+      field.setRangeText(txt, s, e, 'end'); fire(field);
+    }, !field.readOnly);
+    add(t('selectAll'), () => { field.focus(); field.select(); }, !!field.value);
+  } else {
+    const selTxt = getSelection().toString();
+    add(t('copy'), () => copyText((selTxt || bub?.innerText || '').trim()).then(() => toast(t('copied'))));
+    if (bub) add(t('selectAll'), () => { const r = document.createRange(); r.selectNodeContents(bub); const g = getSelection(); g.removeAllRanges(); g.addRange(r); });
+  }
+  document.body.append(m);
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+  m.style.top = Math.max(8, Math.min(y - (matchMedia('(pointer:coarse)').matches ? h + 12 : 0), innerHeight - h - 8)) + 'px';
+}
+function wireCtxMenu() {
+  const touch = matchMedia('(pointer:coarse)').matches;
+  if (IS_ELECTRON && window.mcDesktop) return;      // newer Windows app shows its own native menu
+  if (!IS_ELECTRON && !touch) return;               // normal desktop browsers already have one
+  document.addEventListener('contextmenu', e => {
+    if (e.target.closest('a,img,video,audio,.ctx-menu')) return;
+    const field = e.target.closest(FIELD_SEL), bub = e.target.closest('.bubble');
+    if (!field && !bub && !getSelection().toString()) return;
+    e.preventDefault(); showCtx(e.clientX, e.clientY, field, bub);
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.ctx-menu')) hideCtx(); }, true);
+  window.addEventListener('resize', hideCtx); document.addEventListener('scroll', hideCtx, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideCtx(); });
+}
+
 // ---------- Wire up ----------
 function init() {
   renderProviderSelect();
@@ -1344,7 +1403,8 @@ function init() {
   settings.currentChatId = null; ensureChat();
   $('#btnAttach').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
-  applyTheme(); applyLang(); applyBg();
+  applyTheme(); applyLang(); applyBg(); applyFont(); wireCtxMenu();
+  $('#fsDown').onclick = () => stepFont(-1); $('#fsUp').onclick = () => stepFont(1);
   fitKeyboard();
   setTimeout(bootTest, 1500);
 

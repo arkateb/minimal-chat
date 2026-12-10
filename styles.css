@@ -382,3 +382,30 @@ html[data-theme=light] .sw-stars{background-color:#f4f5f7;filter:invert(1) hue-r
 .drawer-top{display:flex;justify-content:flex-end;padding:10px 12px 0;padding-top:max(10px,env(safe-area-inset-top))}
 .round-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .round-btn svg{width:20px;height:20px}
+
+/* v1.9.2: Persian → questions on the right, answers a little to the left (both right-aligned); faint see-through boxes; text size */
+:root{--fs:1}
+.msg{display:flex;flex-direction:column}
+html[dir=rtl] .msg.user{align-items:flex-start}
+html[dir=ltr] .msg.user{align-items:flex-end}
+.msg.assistant{align-items:flex-start}
+html[dir=rtl] .msg.assistant{padding-inline-start:9%}
+html[dir=ltr] .msg.assistant{padding-inline-end:9%}
+.msg .bubble{font-size:calc(16px * var(--fs))}
+#chatView[class] .msg.user .bubble{background:color-mix(in srgb,var(--fg) 10%,transparent);border:1px solid color-mix(in srgb,var(--fg) 8%,transparent);border-radius:18px;padding:9px 14px;box-shadow:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#chatView[class] .msg.assistant .bubble{background:color-mix(in srgb,var(--fg) 4.5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 7%,transparent);border-radius:18px;padding:10px 14px;max-width:100%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#chatView[class] .msg.assistant .bubble:empty{display:none}
+.msg .acts,.msg .meta,.msg .note,.msg .src-toggle,.msg .mem-saved{align-self:auto}
+.msg .meta{font-size:calc(12px * var(--fs));padding-inline:6px}
+.msg .note{font-size:calc(12.5px * var(--fs))}
+.bubble pre{font-size:calc(14px * var(--fs))}
+#input{font-size:calc(16.5px * var(--fs))}
+.fs-row{display:flex;align-items:center;gap:14px}
+.fs-btn{font-weight:600;font-size:19px}.fs-btn small{font-size:13px}
+.fs-btn:disabled{opacity:.35;cursor:default}
+#fsVal{min-width:48px;text-align:center;font-size:14px;color:var(--muted)}
+.fs-preview{margin-top:8px;padding:9px 14px;border-radius:16px;background:color-mix(in srgb,var(--fg) 6%,transparent);font-size:calc(16px * var(--fs));line-height:1.8}
+.ctx-menu{position:fixed;z-index:90;display:flex;flex-direction:column;min-width:150px;padding:5px;background:var(--soft);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .12s ease}
+.ctx-menu button{background:none;border:0;color:var(--fg);text-align:start;padding:10px 14px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer}
+.ctx-menu button:hover,.ctx-menu button:active{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.ctx-menu button:disabled{opacity:.35;cursor:default;background:none}
