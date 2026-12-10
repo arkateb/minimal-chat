@@ -1,12 +1,12 @@
 // Mini Chat AI for Windows: a small window around the same web app, so it updates itself like the phone app.
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, net } = require('electron');
 const path = require('path');
 const URL = 'https://arkateb.github.io/minimal-chat/';
 function create() {
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 560,
     backgroundColor: '#0d0d0d', title: 'Mini Chat AI', icon: path.join(__dirname, 'icon.png'),
-    autoHideMenuBar: true, webPreferences: { contextIsolation: true, spellcheck: false },
+    autoHideMenuBar: true, webPreferences: { contextIsolation: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -28,6 +28,24 @@ function create() {
   });
   win.loadURL(URL);
 }
+// keyless web search for the app (DuckDuckGo HTML), done here so browser CORS rules don't apply
+const dec = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').trim();
+ipcMain.handle('mc-search', async (e, q) => {
+  try {
+    const r = await net.fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(String(q || '').slice(0, 300)), { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'fa,en;q=0.8' } });
+    if (!r.ok) return { error: 'HTTP ' + r.status };
+    const html = await r.text(); const out = [];
+    const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
+    let m;
+    while ((m = re.exec(html)) && out.length < 6) {
+      let url = m[1]; const u = url.match(/uddg=([^&]+)/); if (u) url = decodeURIComponent(u[1]);
+      if (url.startsWith('//')) url = 'https:' + url;
+      if (/duckduckgo\.com\/y\.js/.test(url)) continue; // ads
+      out.push({ title: dec(m[2]), url, content: dec(m[3]).slice(0, 1200) });
+    }
+    return out;
+  } catch (err) { return { error: String(err && err.message || err) }; }
+});
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });

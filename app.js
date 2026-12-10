@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.9.0';
+const VERSION = '1.9.1';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -33,7 +33,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: () => 'در حال جستجوی وب…', webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: () => 'Searching the web…', webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -74,7 +74,7 @@ const saveMemory = () => localStorage.setItem(LS.memory, JSON.stringify(memory))
 const WORDS = { deepseek: 'DeepSeek', gpt: 'GPT', glm: 'GLM', qwen: 'Qwen', llama: 'Llama', oss: 'OSS', gemini: 'Gemini', claude: 'Claude', mistral: 'Mistral', mixtral: 'Mixtral', kimi: 'Kimi', grok: 'Grok', phi: 'Phi', gemma: 'Gemma', flux: 'FLUX', sdxl: 'SDXL', tts: 'TTS', vl: 'VL', it: 'IT', minimax: 'MiniMax', openai: 'OpenAI', r1: 'R1' };
 function prettyModel(id) {
   if (!id) return '';
-  const n = String(id).split('/').pop().replace(/:(free|beta|online|nitro|extended)$/i, '').replace(/[-_]+/g, ' ').trim();
+  const n = String(id).split('/').pop().replace(/:(free|beta|online|nitro|extended)$/i, '').replace(/(^|[-_ ])([vV]?\d+)[-_ ](\d)(?=$|[-_ :])/g, '$1$2.$3').replace(/[-_]+/g, ' ').trim();
   return n.split(/\s+/).map(w => {
     const l = w.toLowerCase();
     if (WORDS[l]) return WORDS[l];
@@ -169,6 +169,7 @@ const mq = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && mq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const qb = document.getElementById('btnThemeQuick'); if (qb) qb.innerHTML = ic(dark ? 'sun' : 'moon');
   document.querySelector('meta[name=theme-color]').content = dark ? '#0f0f0f' : '#ffffff';
 }
 mq.addEventListener?.('change', applyTheme);
@@ -258,7 +259,7 @@ function msgEl(m) {
     wrap.append(meta);
   }
   if (m.memSaved?.length) { const n = document.createElement('div'); n.className = 'mem-saved'; n.textContent = t('memSavedNote', m.memSaved.join(' · ')); wrap.append(n); }
-  if (m.searchFail && !m.sources?.length) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('searchFail'); wrap.append(n); }
+  if (m.searchFail && !m.sources?.length) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('searchFail') + (typeof m.searchFail === 'string' ? ' [' + m.searchFail + ']' : ''); wrap.append(n); }
   if (m.sources?.length) {
     const tg = document.createElement('button'); tg.className = 'src-toggle'; tg.innerHTML = `<span>${t('sourcesN', m.sources.length)}</span>` + ic('chevron');
     const sd = document.createElement('div'); sd.className = 'sources hidden';
@@ -912,11 +913,19 @@ const SEARCHERS = {
     return (j.results || []).map(x => ({ title: x.title, url: x.url, content: String(x.content || '').slice(0, 1500) }));
   },
   searchia: async (q, signal) => {
-    const r = await fetch('https://api.searchia.com/', { method: 'POST', signal, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } /* simple request: no CORS preflight */, body: JSON.stringify({ query: q, type: 'web', page: 0 }) });
+    const go = () => fetch('https://api.searchia.com/', { method: 'POST', signal, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } /* simple request: no CORS preflight */, body: JSON.stringify({ query: q, type: 'web', page: 0 }) });
+    let r = await go();
+    if (r.status === 429 || r.status >= 500) { await sleepAbortable(1500, signal); r = await go(); }
     if (!r.ok) throw new Error('Searchia HTTP ' + r.status);
     const j = await r.json();
     const res = j.results?.web?.results || (Array.isArray(j.results) ? j.results : []);
     return res.slice(0, 6).map(x => ({ title: x.title, url: x.url, content: String(x.snippet || x.description || '').replace(/<[^>]+>/g, '').slice(0, 1200) }));
+  },
+  // Windows app only: DuckDuckGo through the app itself (no browser CORS limits)
+  desktop: async (q) => {
+    const res = await window.mcDesktop.search(q);
+    if (res && res.error) throw new Error('DDG ' + res.error);
+    return (res || []).slice(0, 6);
   },
   wikipedia: async (q, signal) => {
     const lang = /[\u0600-\u06FF]/.test(q) ? 'fa' : 'en';
@@ -927,7 +936,7 @@ const SEARCHERS = {
   },
 };
 async function webSearch(q, signal) {
-  const order = (settings.searchKey ? ['tavily'] : []).concat(['searchia', 'wikipedia']);
+  const order = (settings.searchKey ? ['tavily'] : []).concat(['searchia'], window.mcDesktop?.search ? ['desktop'] : [], ['wikipedia']);
   const errs = [];
   for (const name of order) {
     const to = withTimeout(signal, 10000);
@@ -1216,6 +1225,7 @@ async function offerUpdate() {
   let v = '';
   try { v = (await (await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' })).json()).version; } catch {}
   if (v && !newer(v, VERSION)) { updAsked = false; return; }
+  if (/Electron/.test(navigator.userAgent)) { toast(t('updating', v || '')); setTimeout(() => location.reload(), 1500); return; }
   if (await ask(t('updAvail', v || '?'), { ok: t('updNow') })) location.reload();
 }
 async function checkUpdate() {
@@ -1270,10 +1280,12 @@ function fitKeyboard() {
   fit();
 }
 
-function autosize() { const el = $('#input'); el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, window.innerHeight * 0.4) + 'px'; }
+function autosize() { const el = $('#input'); el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, window.innerHeight * 0.4) + 'px'; sendIdle(); }
+function sendIdle() { const b = $('#btnSend'); if (b) b.classList.toggle('idle', !controller && !$('#input').value.trim() && !pending.length); }
+setInterval(() => { try { sendIdle(); } catch {} }, 400);
 
 function applyBg() {
-  const v = $('#chatView'); ['plain', 'white', 'gray', 'pattern'].forEach(x => v.classList.toggle('bg-' + x, settings.chatBg === x));
+  const v = $('#chatView'); ['plain', 'white', 'gray', 'pattern', 'stars'].forEach(x => v.classList.toggle('bg-' + x, settings.chatBg === x));
   document.querySelectorAll('#bgPick .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === settings.chatBg));
 }
 
@@ -1283,6 +1295,7 @@ function init() {
   document.body.classList.toggle('side-closed', !!settings.sideClosed);
   $('#btnMenu').onclick = toggleMenu; $('#scrim').onclick = closeDrawer;
   $('#btnNew2').onclick = newChat;
+  $('#btnThemeQuick').onclick = () => { settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; persistSettings(); applyTheme(); const st = $('#selTheme'); if (st) st.value = settings.theme; };
   $('#btnTemp').onclick = toggleTemp; $('#btnUpdate').onclick = checkUpdate;
   viewer.wire();
   document.querySelectorAll('.menu-item[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
