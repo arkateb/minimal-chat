@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -26,14 +26,14 @@ const I18N = {
     phImage: 'تصویر را توصیف کن…', phVideo: 'ویدیو را توصیف کن…', phTts: 'متنی که خوانده شود…', videoConfirm: 'ساخت ویدیو گران‌تر از چت است (معمولاً چند سنت تا چند دلار برای هر ویدیو). ادامه بدهم؟',
     about: 'درباره‌ی ما', history: 'تاریخچه گفتگوها', help: 'راهنما', checkUpdate: 'بروزرسانی', upToDate: v => `نسخه‌ی ${v} آخرین نسخه است.`, updating: v => `نسخه‌ی ${v} پیدا شد؛ در حال بروزرسانی…`, updFail: 'بررسی بروزرسانی نشد (اینترنت؟)', verLine: v => `نسخه ${v}`, tempOn: 'چت موقت', tempNote: 'چت موقت: این گفتگو ذخیره نمی‌شود و در تاریخچه نمی‌آید. با بستن برنامه یا گفتگوی جدید پاک می‌شود.', tempOff: 'چت موقت خاموش شد', yes: 'بله', no: 'انصراف', testStopped: 'تست متوقف شد.', diagRun: 'خطا گرفتم؛ در حال بررسی خودکار کلید و مدل‌ها…', diagKeyBad: e => `بررسی خودکار: اتصال کلید برقرار نشد (${e}). کلید را از منو ← کلیدها بررسی کن.`, diagNone: 'بررسی خودکار: کلید سالم است ولی الان هیچ مدلی جواب نداد. چند دقیقه‌ی دیگر امتحان کن.', diagOk: (n, m) => `بررسی خودکار: کلید سالم است و ${n} مدل کار می‌کنند${m ? ' (مثلاً ' + m + ')' : ''}. از فهرست «فعال» یکی را انتخاب کن.`, diagModelOk: 'بررسی خودکار: کلید و این مدل سالم‌اند؛ احتمالاً مشکل موقتی بود، دوباره بفرست.', cancel: 'انصراف', search: 'جستجوی مدل…', useModel: m => `استفاده از «${m}»`, aboutDesc: 'چت‌بات مینیمال با چند سرویس‌دهنده و چند مدل. همه‌چیز روی همین دستگاه می‌ماند.', version: 'نسخه', build: 'تاریخ ساخت', providers: 'سرویس‌دهنده‌ها', keysCount: 'تعداد کلیدها', chatsCount: 'تعداد گفتگوها', storage: 'حافظه‌ی مصرفی', platform: 'اجرا روی', source: 'کد منبع',
     newChat: 'گفتگوی جدید', settings: 'تنظیمات', model: 'مدل', key: 'کلید', thinking: 'حالت تفکر (DeepSeek)', done: 'تایید',
-    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند. ۰ = بدون محدودیت.', lowBalance: (p, site) => `موجودی یا سهمیه‌ی رایگان حساب ${p} برای این مدل کافی نیست. یک مدل رایگان/ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا حسابت را${site ? ' در ' + site : ''} شارژ کن.`, busy: p => `سرور ${p} الان شلوغ است (ظرفیت رایگان پر). چند دقیقه‌ی دیگر دوباره بفرست یا کلید/مدل دیگری انتخاب کن.`, badKey: p => `کلید ${p} پذیرفته نشد؛ از منو ← کلیدها آن را بررسی کن.`, retrying: n => `سرور شلوغ است؛ تلاش دوباره (${n})…`, free: 'رایگان', activeOnly: 'فعال', allModels: 'همه', favsTab: 'علاقه‌مندی', noFavs: 'هنوز مدلی ستاره نخورده؛ از «همه» روی ستاره بزن.', checking: 'در حال بررسی مدل‌ها…', thinkShort: 'فکر', chatBg: 'پس‌زمینه‌ی گفتگو', noKeyCloud: 'اول یک کلید اضافه کن', testModels: 'تست مدل‌ها', stopTest: 'توقف تست', testing: (d, n, o) => `در حال بررسی مدل‌ها… ${d}/${n} · ${o} فعال`, testDone: (o, d) => `${o} از ${d} مدل جواب دادند؛ سبزها بالای فهرست‌اند.`, netFail: 'اتصال به سرور برقرار نشد (اینترنت/آدرس را بررسی کن).', noActive: 'مدل فعالی پیدا نشد؛ «همه» را ببین یا دوباره بررسی کن.', h_ok: 'کار می‌کند', h_bad: 'خطا داد', h_busy: 'شلوغ', testConn: 'تست اتصال', connOk: n => `متصل است · ${n} مدل`, connBad: e => `وصل نشد: ${e}`, addNewKey: 'افزودن کلید جدید', noKeysYet: 'هنوز کلیدی اضافه نکرده‌ای.', noChatModels: 'مدل چتی برای این کلید پیدا نشد؛ نام مدل را در جستجو بنویس.',
+    language: 'زبان', theme: 'پوسته', themeSystem: 'سیستم', themeLight: 'روشن', themeDark: 'تاریک', systemPrompt: 'پیام سیستمی (اختیاری)', maxTokens: 'حداکثر طول پاسخ (توکن)', maxTokensHint: 'سرویس‌دهنده هزینه‌ی حداکثر طول پاسخ را از موجودی رزرو می‌کند؛ عدد کمتر یعنی با موجودی کم هم مدل‌های گران کار کنند.', lowBalance: (p, site) => `موجودی یا سهمیه‌ی رایگان حساب ${p} برای این مدل کافی نیست. یک مدل رایگان/ارزان‌تر انتخاب کن، «حداکثر طول پاسخ» را در تنظیمات کم کن، یا حسابت را${site ? ' در ' + site : ''} شارژ کن.`, busy: p => `سرور ${p} الان شلوغ است (ظرفیت رایگان پر). چند دقیقه‌ی دیگر دوباره بفرست یا کلید/مدل دیگری انتخاب کن.`, badKey: p => `کلید ${p} پذیرفته نشد؛ از منو ← کلیدها آن را بررسی کن.`, retrying: n => `سرور شلوغ است؛ تلاش دوباره (${n})…`, free: 'رایگان', activeOnly: 'فعال', allModels: 'همه', favsTab: 'علاقه‌مندی', noFavs: 'هنوز مدلی ستاره نخورده؛ از «همه» روی ستاره بزن.', checking: 'در حال بررسی مدل‌ها…', thinkShort: 'فکر', chatBg: 'پس‌زمینه‌ی گفتگو', noKeyCloud: 'اول یک کلید اضافه کن', testModels: 'تست مدل‌ها', stopTest: 'توقف تست', testing: (d, n, o) => `در حال بررسی مدل‌ها… ${d}/${n} · ${o} فعال`, testDone: (o, d) => `${o} از ${d} مدل جواب دادند؛ سبزها بالای فهرست‌اند.`, netFail: 'اتصال به سرور برقرار نشد (اینترنت/آدرس را بررسی کن).', noActive: 'مدل فعالی پیدا نشد؛ «همه» را ببین یا دوباره بررسی کن.', h_ok: 'کار می‌کند', h_bad: 'خطا داد', h_busy: 'شلوغ', testConn: 'تست اتصال', connOk: n => `متصل است · ${n} مدل`, connBad: e => `وصل نشد: ${e}`, addNewKey: 'افزودن کلید جدید', noKeysYet: 'هنوز کلیدی اضافه نکرده‌ای.', noChatModels: 'مدل چتی برای این کلید پیدا نشد؛ نام مدل را در جستجو بنویس.',
     apiKeys: 'کلیدهای API', addKey: 'افزودن کلید', editKey: 'ویرایش کلید', provider: 'سرویس‌دهنده', label: 'نام کلید', baseUrl: 'آدرس پایه (Base URL)',
     apiKey: 'کلید API', save: 'ذخیره', exportChats: 'خروجی گرفتن از گفتگوها (JSON)', wipe: 'پاک کردن همه‌ی داده‌ها',
     privacy: 'کلیدها و گفتگوها فقط روی همین دستگاه ذخیره می‌شوند و کلید فقط به سرور همان سرویس‌دهنده فرستاده می‌شود.',
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. بدون کلید از Searchia (رایگان) و در صورت خطا ویکی‌پدیا؛ با کلید Tavily اول از Tavily. کلید فقط روی همین دستگاه می‌ماند.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: q => `در حال جستجو در وب${q ? ': «' + q + '»' : ''}…`, webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +54,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Without a key it uses Searchia (free), then Wikipedia; with a Tavily key, Tavily first. The key stays on this device.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: q => `Searching the web${q ? ': “' + q + '”' : ''}…`, webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -62,11 +62,29 @@ const I18N = {
 };
 
 // ---------- State ----------
-const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', usage: 'mc.usage' };
+const LS = { settings: 'mc.settings', chats: 'mc.chats', models: 'mc.models', usage: 'mc.usage', memory: 'mc.memory' };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048, chatBg: 'plain', tested: {} }, load(LS.settings, {}));
+let settings = Object.assign({ lang: 'fa', theme: 'dark', system: '', keys: [], lastKeyId: null, lastModel: '', thinking: false, currentChatId: null, favs: [], maxTokens: 2048, limitTok: false, memory: true, chatBg: 'pattern', tested: {} }, load(LS.settings, {}));
+if ((settings.uiV || 0) < 19) { settings.chatBg = 'pattern'; settings.limitTok = false; settings.uiV = 19; localStorage.setItem(LS.settings, JSON.stringify(settings)); } // v1.9: pattern bg + unlimited replies by default
+let memory = load(LS.memory, []);
+const saveMemory = () => localStorage.setItem(LS.memory, JSON.stringify(memory));
+// clean, short model name for display: "deepseek-ai/DeepSeek-V4.1-Flash" / "deepseek-v4.1-flash:free" -> "DeepSeek V4.1 Flash"
+const WORDS = { deepseek: 'DeepSeek', gpt: 'GPT', glm: 'GLM', qwen: 'Qwen', llama: 'Llama', oss: 'OSS', gemini: 'Gemini', claude: 'Claude', mistral: 'Mistral', mixtral: 'Mixtral', kimi: 'Kimi', grok: 'Grok', phi: 'Phi', gemma: 'Gemma', flux: 'FLUX', sdxl: 'SDXL', tts: 'TTS', vl: 'VL', it: 'IT', minimax: 'MiniMax', openai: 'OpenAI', r1: 'R1' };
+function prettyModel(id) {
+  if (!id) return '';
+  const n = String(id).split('/').pop().replace(/:(free|beta|online|nitro|extended)$/i, '').replace(/[-_]+/g, ' ').trim();
+  return n.split(/\s+/).map(w => {
+    const l = w.toLowerCase();
+    if (WORDS[l]) return WORDS[l];
+    if (/^v\d/.test(l)) return 'V' + w.slice(1);
+    if (/^\d+(\.\d+)?[bkm]$/i.test(w)) return w.toUpperCase();
+    if (/^\d/.test(w) || /^o\d/.test(l)) return w;
+    if (w === w.toUpperCase() && w.length <= 4) return w;
+    return w[0].toUpperCase() + w.slice(1);
+  }).join(' ');
+}
 if (settings.themeV !== 2) { settings.theme = 'dark'; settings.themeV = 2; } // v1.2: dark is the default
 let chats = load(LS.chats, []);
 let modelCache = load(LS.models, {});   // keyId -> [{id, in, out, feats, ctx, pi, po}]
@@ -222,7 +240,7 @@ function renderChatList() {
 
 function renderModelLabel() { syncThinkBtn();
   const c = curChat(); const k = c && keyById(c.keyId);
-  $('#modelLabel').textContent = k ? `${c.model || '?'} · ${k.label || PROVIDERS[k.provider].name}` : t('model');
+  $('#modelLabel').textContent = k ? (prettyModel(c.model) || '?') : t('model');
   $('#input').placeholder = k && c.model ? placeholderFor(findModel(k.id, c.model)) : t('placeholder');
 }
 
@@ -236,12 +254,16 @@ function msgEl(m) {
   if (m.cut) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('truncated'); wrap.append(n); }
   if (m.role === 'assistant' && (m.model || m.usage)) {
     const meta = document.createElement('div'); meta.className = 'meta';
-    meta.textContent = [m.model, m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
+    meta.textContent = [prettyModel(m.model), m.usage ? `${m.usage.prompt_tokens ?? '?'}→${m.usage.completion_tokens ?? '?'} tok` : ''].filter(Boolean).join(' · ');
     wrap.append(meta);
   }
+  if (m.memSaved?.length) { const n = document.createElement('div'); n.className = 'mem-saved'; n.textContent = t('memSavedNote', m.memSaved.join(' · ')); wrap.append(n); }
   if (m.searchFail && !m.sources?.length) { const n = document.createElement('div'); n.className = 'note'; n.textContent = t('searchFail'); wrap.append(n); }
   if (m.sources?.length) {
-    const sd = document.createElement('div'); sd.className = 'sources';
+    const tg = document.createElement('button'); tg.className = 'src-toggle'; tg.innerHTML = `<span>${t('sourcesN', m.sources.length)}</span>` + ic('chevron');
+    const sd = document.createElement('div'); sd.className = 'sources hidden';
+    tg.onclick = () => { sd.classList.toggle('hidden'); tg.classList.toggle('open'); };
+    wrap.append(tg);
     m.sources.forEach((x, i) => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'auto'; a.textContent = `${i + 1}. ${x.title || x.url}`; sd.append(a); });
     wrap.append(sd);
   }
@@ -543,7 +565,7 @@ function renderModelList() {
     const main = document.createElement('button'); main.className = 'model-item'; main.dir = 'ltr';
     main.innerHTML = '<div class="mid"><span class="dot"></span><span class="nm"></span></div><div class="msub"></div>';
     main.querySelector('.dot').className = 'dot ' + (h || 'none');
-    main.querySelector('.nm').textContent = m.id;
+    main.querySelector('.nm').textContent = prettyModel(m.id); main.title = m.id;
     const bits = []; const kind = catsOf(m)[0];
     if (kind !== 'chat') bits.push(t('cat_' + kind));
     if (isFree(k, m)) bits.push(t('free'));
@@ -551,6 +573,7 @@ function renderModelList() {
     if (m.ctx) bits.push(fmtCtx(m.ctx) + ' ctx');
     if (kind === 'chat' && (m.in || []).includes('image')) bits.push(t('cat_vision'));
     if (h) bits.push(t('h_' + h));
+    if (prettyModel(m.id).toLowerCase().replace(/ /g, '') !== m.id.toLowerCase().replace(/[-_ ]/g, '')) bits.unshift(m.id);
     main.querySelector('.msub').textContent = bits.join(' · ');
     main.onclick = () => pickModel(k.id, m.id);
     row.append(main, star); box.append(row);
@@ -850,6 +873,31 @@ const sleepAbortable = (ms, signal) => new Promise((res, rej) => { const id = se
 // ---------- Web search (used by the model through tool calling) ----------
 const WEB_TOOL = { type: 'function', function: { name: 'web_search', description: 'Search the web for current or factual information (news, prices, dates, recent events, anything you are unsure about). Returns titles, urls and text snippets. Use the same language as the user when useful.', parameters: { type: 'object', properties: { query: { type: 'string', description: 'search query' } }, required: ['query'] } } };
 const noTools = new Set();
+const MEM_TOOL = { type: 'function', function: { name: 'save_memory', description: 'Save one short lasting fact about the user (name, preferences, job, goals, things they asked you to remember) to long-term memory on their device.', parameters: { type: 'object', properties: { fact: { type: 'string', description: 'the fact, one short sentence' } }, required: ['fact'] } } };
+const FORGET_TOOL = { type: 'function', function: { name: 'forget_memory', description: 'Remove saved memories that match the given text, when the user asks you to forget something.', parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } } };
+function memTool(name, a, am) {
+  if (name === 'save_memory') {
+    const f = String(a.fact || '').trim().slice(0, 300);
+    if (!f) return '{"ok":false}';
+    if (!memory.some(x => x.text === f)) { memory.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: f, t: Date.now() }); saveMemory(); (am.memSaved ||= []).push(f); }
+    return '{"ok":true}';
+  }
+  const q = String(a.text || '').trim().toLowerCase(); const n = memory.length;
+  if (q) memory = memory.filter(x => !x.text.toLowerCase().includes(q) && !q.includes(x.text.toLowerCase()));
+  saveMemory();
+  return JSON.stringify({ ok: true, removed: n - memory.length });
+}
+function renderMemory() {
+  const box = $('#memList'); if (!box) return; box.innerHTML = '';
+  if (!memory.length) { const p = document.createElement('div'); p.className = 'muted small'; p.textContent = t('memEmpty'); box.append(p); }
+  memory.forEach(x => {
+    const r = document.createElement('div'); r.className = 'mem-item';
+    const sp = document.createElement('span'); sp.dir = 'auto'; sp.textContent = x.text;
+    const del = document.createElement('button'); del.innerHTML = ic('trash'); del.setAttribute('aria-label', t('del'));
+    del.onclick = () => { memory = memory.filter(y => y.id !== x.id); saveMemory(); renderMemory(); };
+    r.append(sp, del); box.append(r);
+  });
+}
 // order: Tavily (when a key is set) → Searchia (free, no key) → Wikipedia; each with its own timeout
 function withTimeout(signal, ms) {
   const c = new AbortController(); const tm = setTimeout(() => c.abort(), ms);
@@ -960,7 +1008,7 @@ async function send(retry) {
       if (controller.signal.aborted) throw new DOMException('aborted', 'AbortError');
       if (settings.system.trim()) history.unshift({ role: 'system', content: settings.system.trim() });
       const body = { model: c.model, messages: history, stream: true };
-      if (settings.maxTokens > 0) body.max_tokens = settings.maxTokens;
+      if (settings.limitTok && settings.maxTokens > 0) body.max_tokens = settings.maxTokens;
       if (prov.usageOpt) body.stream_options = { include_usage: true };
       if (prov.thinking) body.thinking = { type: settings.thinking ? 'enabled' : 'disabled' }; // DeepSeek thinks by default; send explicit choice
 
@@ -1035,9 +1083,15 @@ async function send(retry) {
         return calls.filter(x => x && x.function.name);
       };
       // the model decides by itself when it needs the web (tool calling); we run the search and hand back results
-      if (settings.webSearch !== false && !noTools.has(k.id + '|' + c.model)) {
-        body.tools = [WEB_TOOL]; body.tool_choice = 'auto';
-        const hint = `Current date: ${new Date().toISOString().slice(0, 10)}. You can call web_search when the question needs fresh or uncertain facts; cite sources briefly.`;
+      const canMem = settings.memory !== false && !c.temp;
+      if (settings.memory !== false && memory.length) {
+        const mem = 'Things the user asked you to remember (long-term memory; use when relevant, do not recite unprompted):\n' + memory.map(x => '- ' + x.text).join('\n');
+        if (history[0]?.role === 'system') history[0].content += '\n\n' + mem; else history.unshift({ role: 'system', content: mem });
+      }
+      if (!noTools.has(k.id + '|' + c.model) && (settings.webSearch !== false || canMem)) {
+        body.tools = []; if (settings.webSearch !== false) body.tools.push(WEB_TOOL); if (canMem) body.tools.push(MEM_TOOL, FORGET_TOOL);
+        body.tool_choice = 'auto';
+        const hint = `Current date: ${new Date().toISOString().slice(0, 10)}.` + (settings.webSearch !== false ? ' You can call web_search when the question needs fresh or uncertain facts; cite sources briefly.' : '') + (canMem ? " When the user shares a lasting personal fact or preference, or asks you to remember something, call save_memory with one short sentence in the user's language. Call forget_memory when they ask you to forget something." : '');
         if (history[0]?.role === 'system') history[0].content += '\n\n' + hint; else history.unshift({ role: 'system', content: hint });
       }
       for (let round = 0; ; round++) {
@@ -1047,7 +1101,12 @@ async function send(retry) {
         const before = am.content; am.content = '';
         history.push({ role: 'assistant', content: before || null, tool_calls: calls });
         for (const tc of calls) {
-          let q = ''; try { q = JSON.parse(tc.function.arguments || '{}').query || ''; } catch {}
+          let args = {}; try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
+          if (tc.function.name === 'save_memory' || tc.function.name === 'forget_memory') {
+            history.push({ role: 'tool', tool_call_id: tc.id || 'call_' + round, content: memTool(tc.function.name, args, am) });
+            continue;
+          }
+          const q = args.query || '';
           setCap(t('searching', q)); status.classList.remove('hidden');
           let out;
           try { const res = await webSearch(q, controller.signal); (am.sources ||= []).push(...res.map(x => ({ title: x.title, url: x.url }))); out = JSON.stringify(res); }
@@ -1104,7 +1163,7 @@ let currentView = 'chat';
 function setView(name) {
   currentView = name;
   VIEWS.forEach(v => $('#' + v + 'View').classList.toggle('hidden', v !== name));
-  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; $('#chkWeb').checked = settings.webSearch !== false; $('#inpSearchKey').value = settings.searchKey || ''; }
+  if (name === 'settings') { $('#selLang').value = settings.lang; $('#selTheme').value = settings.theme; $('#inpSystem').value = settings.system; $('#inpMaxTok').value = settings.maxTokens; $('#chkWeb').checked = settings.webSearch !== false; $('#chkMaxTok').checked = !!settings.limitTok; $('#maxTokWrap').classList.toggle('hidden', !settings.limitTok); $('#chkMem').checked = settings.memory !== false; renderMemory(); }
   if (name === 'keys') { renderKeys(); resetKeyForm(); }
   if (name === 'about') renderAbout();
   if (name === 'help') renderHelp();
@@ -1150,6 +1209,15 @@ function renderHelp() {
 
 const UPDATE_URL = 'https://arkateb.github.io/minimal-chat/version.json';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+// a new version was installed in the background: ask before reloading
+let updAsked = false;
+async function offerUpdate() {
+  if (updAsked) return; updAsked = true;
+  let v = '';
+  try { v = (await (await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' })).json()).version; } catch {}
+  if (v && !newer(v, VERSION)) { updAsked = false; return; }
+  if (await ask(t('updAvail', v || '?'), { ok: t('updNow') })) location.reload();
+}
 async function checkUpdate() {
   closeDrawer();
   try {
@@ -1237,8 +1305,11 @@ function init() {
   $('#selTheme').onchange = e => { settings.theme = e.target.value; persistSettings(); applyTheme(); };
   $('#inpSystem').onchange = e => { settings.system = e.target.value; persistSettings(); };
   $('#chkWeb').onchange = e => { settings.webSearch = e.target.checked; persistSettings(); };
-  $('#inpSearchKey').onchange = e => { settings.searchKey = e.target.value.trim(); persistSettings(); };
-  $('#inpMaxTok').onchange = e => { settings.maxTokens = Math.max(0, parseInt(e.target.value) || 0); persistSettings(); };
+  $('#chkMaxTok').onchange = e => { settings.limitTok = e.target.checked; $('#maxTokWrap').classList.toggle('hidden', !settings.limitTok); persistSettings(); };
+  $('#chkMem').onchange = e => { settings.memory = e.target.checked; persistSettings(); };
+  const addMem = () => { const v = $('#inpMem').value.trim(); if (!v) return; memory.push({ id: Date.now().toString(36), text: v.slice(0, 300), t: Date.now() }); saveMemory(); $('#inpMem').value = ''; renderMemory(); };
+  $('#btnMemAdd').onclick = addMem; $('#inpMem').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addMem(); } };
+  $('#inpMaxTok').onchange = e => { settings.maxTokens = Math.max(1, parseInt(e.target.value) || 2048); persistSettings(); };
   $('#selProvider').onchange = syncBaseRow;
   $('#btnAddKey').onclick = saveKey;
   $('#btnCancelEdit').onclick = resetKeyForm;
@@ -1266,8 +1337,12 @@ function init() {
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) offerUpdate(); });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const poll = () => reg.update().catch(() => {});
+      setInterval(poll, 30 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll(); });
+    }).catch(() => {});
   }
 }
 document.addEventListener('DOMContentLoaded', init);

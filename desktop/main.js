@@ -11,6 +11,21 @@ function create() {
   Menu.setApplicationMenu(null);
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) win.loadFile(path.join(__dirname, 'offline.html')); });
+  // right-click menu (Electron has none by default): copy/paste in fields, copy for selected text
+  win.webContents.on('context-menu', (e, p) => {
+    const L = { cut: 'برش (Cut)', copy: 'کپی (Copy)', paste: 'چسباندن (Paste)', selectAll: 'انتخاب همه (Select all)', undo: 'واگرد (Undo)', redo: 'ازنو (Redo)' };
+    const items = [];
+    if (p.isEditable) {
+      items.push({ label: L.undo, role: 'undo', enabled: p.editFlags.canUndo }, { label: L.redo, role: 'redo', enabled: p.editFlags.canRedo }, { type: 'separator' },
+        { label: L.cut, role: 'cut', enabled: p.editFlags.canCut }, { label: L.copy, role: 'copy', enabled: p.editFlags.canCopy },
+        { label: L.paste, role: 'paste', enabled: p.editFlags.canPaste }, { type: 'separator' }, { label: L.selectAll, role: 'selectAll' });
+    } else if (p.selectionText && p.selectionText.trim()) {
+      items.push({ label: L.copy, role: 'copy' }, { label: L.selectAll, role: 'selectAll' });
+    } else if (p.linkURL) {
+      items.push({ label: 'کپی لینک (Copy link)', click: () => require('electron').clipboard.writeText(p.linkURL) });
+    }
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
+  });
   win.loadURL(URL);
 }
 if (!app.requestSingleInstanceLock()) app.quit();

@@ -96,14 +96,17 @@
           </div>
         </div>
         <label class="row-check"><input id="chkWeb" type="checkbox"><span data-i18n="webSearch"></span></label>
-        <label><span data-i18n="searchKey"></span>
-          <input id="inpSearchKey" type="password" dir="ltr" autocomplete="off" placeholder="tvly-…">
-          <small class="muted" data-i18n="webSearchHint"></small>
-        </label>
-        <label><span data-i18n="maxTokens"></span>
-          <input id="inpMaxTok" type="number" min="0" step="256" dir="ltr">
+        <small class="muted" data-i18n="webSearchHint"></small>
+        <label class="row-check"><input id="chkMaxTok" type="checkbox"><span data-i18n="limitTok"></span></label>
+        <label id="maxTokWrap"><span data-i18n="maxTokens"></span>
+          <input id="inpMaxTok" type="number" min="1" step="256" dir="ltr">
           <small class="muted" data-i18n="maxTokensHint"></small>
         </label>
+        <div class="lbl"><label class="row-check"><input id="chkMem" type="checkbox"><span data-i18n="memory"></span></label>
+          <small class="muted" data-i18n="memoryHint"></small>
+          <div id="memList" class="mem-list"></div>
+          <div class="mem-add"><input id="inpMem" type="text" dir="auto"><button id="btnMemAdd" class="btn" data-i18n="add"></button></div>
+        </div>
         <label><span data-i18n="systemPrompt"></span>
           <textarea id="inpSystem" rows="3" dir="auto"></textarea>
         </label>
