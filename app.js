@@ -1,7 +1,7 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.9.2';
+const VERSION = '1.9.3';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
@@ -1123,6 +1123,15 @@ async function send(retry) {
           history.push({ role: 'tool', tool_call_id: tc.id || 'call_' + round, content: out });
         }
         setCap(t('thinkingNow'));
+      }
+      // provider hit its own output cap (finish_reason=length): keep going automatically, invisibly, so the reply is never cut
+      for (let n = 0; am.cut && n < 12; n++) {
+        if (controller.signal.aborted) throw new DOMException('aborted', 'AbortError');
+        am.cut = false; delete body.tools; delete body.tool_choice;
+        history.push({ role: 'assistant', content: am.content });
+        history.push({ role: 'user', content: 'Your previous reply was cut off by the output length limit. Continue exactly from the last character, without repeating anything, without any preface, in the same language and format (if you were inside a code block, continue inside it).' });
+        await callOnce();
+        history.splice(-2, 2);
       }
       if (am.sources) { const seen = new Set(); am.sources = am.sources.filter(x => x.url && !seen.has(x.url) && seen.add(x.url)).slice(0, 8); }
     }
