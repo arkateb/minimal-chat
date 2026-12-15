@@ -1,12 +1,13 @@
 'use strict';
 /* Minimal multi-provider chat. Everything stays on this device (localStorage).
    Keys are only ever sent to the provider's own API. */
-const VERSION = '1.9.3';
+const VERSION = '1.9.4';
 const BUILD_DATE = '2026-12-07';
 
 // ---------- Providers ----------
 const PROVIDERS = {
   tokenharbor:{ name: 'Token Harbor', base: 'https://tokenharbor.ai/v1', models: ['deepseek-v4.1-flash:free'], usageOpt: true, keyHint: 'thk_live_…', site: 'tokenharbor.ai' },
+  manageit:   { name: 'ManageIt AI', base: 'https://ai.manageit.dev/api/v1', models: ['manageit/deepseek-v4-flash'], usageOpt: true, site: 'manageit.dev' },
   runcrate:   { name: 'Runcrate', base: 'https://api.runcrate.ai/v1', models: ['deepseek-ai/DeepSeek-V4.1-Flash'], balance: 'runcrate', usageOpt: true, keyHint: 'rc_live_…', site: 'runcrate.ai' },
   deepseek:   { name: 'DeepSeek', base: 'https://api.deepseek.com', models: ['deepseek-flash', 'deepseek-v4-pro'], balance: 'deepseek', usageOpt: true, thinking: true },
   openai:     { name: 'OpenAI', base: 'https://api.openai.com/v1', models: ['gpt-4o-mini', 'gpt-4o'], usageOpt: true },
@@ -33,7 +34,7 @@ const I18N = {
     placeholder: 'پیام…', emptyNoKey: 'برای شروع، از منو ☰ ← کلیدها یک کلید API اضافه کن.', emptyReady: 'چی تو ذهنته؟',
     del: 'حذف', edit: 'ویرایش', check: 'بررسی موجودی', confirmDel: 'این گفتگو حذف شود؟', confirmDelKey: 'این کلید حذف شود؟',
     confirmWipe: 'همه‌ی کلیدها و گفتگوها پاک شوند؟', needKey: 'اول از منو ← کلیدها یک کلید اضافه کن.', needModel: 'یک مدل انتخاب کن.',
-    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: () => 'در حال جستجوی وب…', webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری', fontSize: 'اندازه‌ی متن', fontPreview: 'نمونه‌ی متن گفتگو با این اندازه. Sample text.', cut: 'برش', paste: 'چسباندن', selectAll: 'انتخاب همه', pasteFail: 'اجازه‌ی چسباندن داده نشد؛ از کلیپ‌بورد صفحه‌کلید استفاده کن.',
+    needFields: 'کلید و (برای Custom) آدرس پایه لازم است.', saved: 'ذخیره شد', copied: 'کپی شد', copy: 'کپی', retry: 'دوباره', sourcesN: n => `منابع (${n})`, limitTok: 'محدود کردن طول پاسخ', memory: 'حافظه', memoryHint: 'چیزهایی که می‌گویی به خاطر بسپارد (یا خود مدل مهم بداند) فقط روی همین دستگاه ذخیره می‌شود و در همه‌ی گفتگوها استفاده می‌شود. گفتگوی موقت چیزی ذخیره نمی‌کند.', memEmpty: 'هنوز چیزی در حافظه نیست.', memSavedNote: f => `در حافظه ذخیره شد: ${f}`, add: 'افزودن', updAvail: v => `نسخه‌ی جدید ${v} در دسترس است. الان به‌روزرسانی شود؟`, updNow: 'به‌روزرسانی', searchFail: 'جستجوی وب انجام نشد (اینترنت یا سرویس جستجو در دسترس نبود). این جواب از دانسته‌های خود مدل است و ممکن است قدیمی باشد.', searching: () => 'در حال جستجوی وب…', webSearch: 'جستجوی خودکار وب', webSearchHint: 'مدل هر وقت لازم بداند خودش در اینترنت جستجو می‌کند. رایگان و بدون نیاز به کلید.', searchKey: 'کلید Tavily (اختیاری)', prepFile: p => `در حال آماده‌سازی فایل… ${p}٪`, sendingFile: p => `در حال ارسال فایل… ${p}٪`, sideToggle: 'نوار کناری', fontSize: 'اندازه‌ی متن', fontPreview: 'نمونه‌ی متن گفتگو با این اندازه. Sample text.', cut: 'برش', paste: 'چسباندن', selectAll: 'انتخاب همه', pasteFail: 'اجازه‌ی چسباندن داده نشد؛ از کلیپ‌بورد صفحه‌کلید استفاده کن.', corsHint: 'اگر اینترنت وصل است، احتمالاً این سرویس اتصال از مرورگر را نمی‌پذیرد (CORS). در اپ اندروید یا نسخه‌ی جدید ویندوز کار می‌کند.',
     modelsLoaded: n => `${n} مدل دریافت شد`, modelsFail: 'دریافت فهرست مدل‌ها نشد؛ نام مدل را دستی بنویس.',
     balance: 'موجودی', notAvail: 'موجودی/محدودیت: از طرف این سرویس در دسترس نیست', usage: 'توکن مصرفی (شمارش محلی)',
     reasoning: 'فکر کردن', seeDashboard: 'موجودی: مرورگر اجازه‌ی خواندنش را نداد؛ از داشبورد runcrate.ai ببین (در نسخه‌ی APK کار می‌کند).', untitled: 'گفتگوی بی‌نام', stopped: '(متوقف شد)', loading: 'در حال بررسی…',
@@ -54,7 +55,7 @@ const I18N = {
     placeholder: 'Message…', emptyNoKey: 'Add an API key from ☰ → API keys to start.', emptyReady: 'What’s on your mind?',
     del: 'Delete', edit: 'Edit', check: 'Check balance', confirmDel: 'Delete this chat?', confirmDelKey: 'Delete this key?',
     confirmWipe: 'Delete all keys and chats?', needKey: 'Add a key first (Menu → API keys).', needModel: 'Pick a model.',
-    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: () => 'Searching the web…', webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar', fontSize: 'Text size', fontPreview: 'Sample chat text at this size.', cut: 'Cut', paste: 'Paste', selectAll: 'Select all', pasteFail: 'Paste was not allowed; use the keyboard clipboard.',
+    needFields: 'Key (and base URL for Custom) required.', saved: 'Saved', copied: 'Copied', copy: 'Copy', retry: 'Retry', sourcesN: n => `Sources (${n})`, limitTok: 'Limit reply length', memory: 'Memory', memoryHint: 'Things you ask it to remember (or the model finds important) are saved only on this device and used in every chat. Temporary chats save nothing.', memEmpty: 'Nothing in memory yet.', memSavedNote: f => `Saved to memory: ${f}`, add: 'Add', updAvail: v => `Version ${v} is available. Update now?`, updNow: 'Update', searchFail: 'Web search failed (no connection or the search service was unreachable). This answer is from the model\'s own knowledge and may be outdated.', searching: () => 'Searching the web…', webSearch: 'Automatic web search', webSearchHint: 'The model searches the internet by itself when it needs to. Free, no key needed.', searchKey: 'Tavily key (optional)', prepFile: p => `Preparing file… ${p}%`, sendingFile: p => `Sending file… ${p}%`, sideToggle: 'Sidebar', fontSize: 'Text size', fontPreview: 'Sample chat text at this size.', cut: 'Cut', paste: 'Paste', selectAll: 'Select all', pasteFail: 'Paste was not allowed; use the keyboard clipboard.', corsHint: 'If you are online, this service probably refuses browser connections (CORS). It works in the Android app or the new Windows app.',
     modelsLoaded: n => `${n} models loaded`, modelsFail: 'Could not load models; type the model name.',
     balance: 'Balance', notAvail: 'Balance/limit: not available from this provider', usage: 'Tokens used (counted locally)',
     reasoning: 'Thinking', seeDashboard: 'Balance: blocked by the browser (CORS); see the runcrate.ai dashboard (works in the APK).', untitled: 'Untitled chat', stopped: '(stopped)', loading: 'Checking…',
@@ -386,7 +387,7 @@ const connState = {};
 async function testConn(k) {
   connState[k.id] = { cls: 'busy', text: t('loading') }; renderKeys();
   try {
-    const r = await fetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
+    const r = await apiFetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
     if (!r.ok) { let d = ''; try { const j = await r.json(); d = j.error?.message || j.message || ''; } catch {} throw new Error('HTTP ' + r.status + (d ? ' · ' + String(d).slice(0, 80) : '')); }
     const j = await r.json(); const n = (j.data || j.models || []).length;
     connState[k.id] = { cls: 'ok', text: t('connOk', n) };
@@ -598,7 +599,7 @@ function stopTest() {
 }
 async function pingModel(k, id, signal) {
   try {
-    const r = await fetch(baseOf(k) + '/chat/completions', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key }, body: JSON.stringify({ model: id, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1, stream: false }) });
+    const r = await apiFetch(baseOf(k) + '/chat/completions', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.key }, body: JSON.stringify({ model: id, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1, stream: false }) });
     if (r.ok) return 'ok';
     if ([429, 503, 529].includes(r.status)) return r.status === 429 ? 'rate' : 'busy';
     return 'bad';
@@ -663,7 +664,7 @@ const placeholderFor = m => { const k = kindOf(m); return k === 'image' ? t('phI
 async function fetchModels(k, verbose) {
   if (verbose) $('#modelMsg').textContent = t('loading');
   try {
-    const r = await fetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
+    const r = await apiFetch(baseOf(k) + '/models', { headers: { Authorization: 'Bearer ' + k.key } });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     const list = (j.data || j.models || []).map(m => {
@@ -722,7 +723,7 @@ async function generateMedia(kind, k, model, prompt, am, update) {
   const base = baseOf(k); const signal = controller.signal;
   const fail = async r => { let d = await r.text(); try { const j = JSON.parse(d); d = j.error?.message || j.message || j.detail || d; } catch {} throw new Error(`HTTP ${r.status}: ${String(d).slice(0, 300)}`); };
   if (kind === 'image') {
-    const r = await fetch(base + '/images/generations', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt, n: 1 }) });
+    const r = await apiFetch(base + '/images/generations', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt, n: 1 }) });
     if (!r.ok) await fail(r);
     const j = await r.json(); const items = j.data || j.images || [];
     am.media = [];
@@ -736,25 +737,25 @@ async function generateMedia(kind, k, model, prompt, am, update) {
     if (!am.media.length) throw new Error('No image in response');
   } else if (kind === 'tts') {
     const voice = /kokoro/i.test(model) ? 'af_heart' : /qwen/i.test(model) ? 'Vivian' : undefined;
-    const r = await fetch(base + '/audio/speech', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, input: prompt, voice, response_format: 'mp3' }) });
+    const r = await apiFetch(base + '/audio/speech', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, input: prompt, voice, response_format: 'mp3' }) });
     if (!r.ok) await fail(r);
     am.media = [{ type: 'audio', id: await storeMedia(await r.blob()) }];
   } else if (kind === 'video') {
-    const r = await fetch(base + '/videos', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt }) });
+    const r = await apiFetch(base + '/videos', { method: 'POST', headers: H, signal, body: JSON.stringify({ model, prompt }) });
     if (!r.ok) await fail(r);
     const job = await r.json(); const id = job.id || job.data?.id; if (!id) throw new Error('No job id');
     const t0 = Date.now();
     for (;;) {
       await new Promise(res => setTimeout(res, 5000));
       if (signal.aborted) throw new DOMException('aborted', 'AbortError');
-      const p = await fetch(`${base}/videos/${id}`, { headers: H, signal }); if (!p.ok) await fail(p);
+      const p = await apiFetch(`${base}/videos/${id}`, { headers: H, signal }); if (!p.ok) await fail(p);
       const s = await p.json(); const st = (s.status || s.data?.status || '').toLowerCase();
       update(`${Math.round((Date.now() - t0) / 1000)}s · ${st || '…'}`);
       if (['completed', 'succeeded', 'success', 'done'].includes(st)) break;
       if (['failed', 'error', 'cancelled', 'canceled'].includes(st)) throw new Error(s.error?.message || s.error || 'Video job ' + st);
       if (Date.now() - t0 > 15 * 60 * 1000) throw new Error('Timeout');
     }
-    const d = await fetch(`${base}/videos/${id}/download`, { headers: H, signal }); if (!d.ok) await fail(d);
+    const d = await apiFetch(`${base}/videos/${id}/download`, { headers: H, signal }); if (!d.ok) await fail(d);
     am.media = [{ type: 'video', id: await storeMedia(await d.blob()) }];
   }
 }
@@ -844,6 +845,33 @@ function renderAtt(m, bubble) {
 }
 
 // XHR-based fetch so uploads can report progress; response is still streamed
+// ---------- CORS fallback ----------
+// Some gateways (e.g. ManageIt) send no CORS headers, so the browser/WebView blocks them even though the key is fine.
+// In the Android app we then send the request natively (Capacitor's built-in HTTP), which has no CORS rules (no live streaming there).
+const IS_NATIVE = !!window.Capacitor?.isNativePlatform?.();
+const corsHosts = new Set(JSON.parse(localStorage.getItem('mc.corsHosts') || '[]'));
+const hostOf = u => { try { return new URL(u).host; } catch { return ''; } };
+async function nativeFetch(url, { method = 'GET', headers = {}, body, signal } = {}) {
+  const H = window.Capacitor.Plugins.CapacitorHttp;
+  const req = { url, method, headers, responseType: 'text' };
+  if (body != null) req.data = typeof body === 'string' && /json/i.test(headers['Content-Type'] || '') ? JSON.parse(body) : body;
+  const job = H.request(req);
+  const res = await (signal ? Promise.race([job, new Promise((_, rej) => { if (signal.aborted) rej(new DOMException('aborted', 'AbortError')); signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))); })]) : job);
+  const txt = typeof res.data === 'string' ? res.data : JSON.stringify(res.data ?? '');
+  const hd = new Headers(); for (const [k, v] of Object.entries(res.headers || {})) { try { hd.set(k, String(v)); } catch {} }
+  return new Response(res.status === 204 ? null : txt, { status: res.status || 200, headers: hd });
+}
+async function apiFetch(url, opts = {}) {
+  const h = hostOf(url);
+  if (IS_NATIVE && corsHosts.has(h)) return nativeFetch(url, opts);
+  try { return await fetch(url, opts); }
+  catch (e) {
+    if (e.name === 'AbortError' || opts.signal?.aborted || !IS_NATIVE || !window.Capacitor?.Plugins?.CapacitorHttp) throw e;
+    const r = await nativeFetch(url, opts);       // worked natively → it was CORS; remember the host
+    corsHosts.add(h); localStorage.setItem('mc.corsHosts', JSON.stringify([...corsHosts]));
+    return r;
+  }
+}
 function xhrFetch(url, { method = 'POST', headers = {}, body, signal }, onUp) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest(); x.open(method, url);
@@ -1026,9 +1054,9 @@ async function send(retry) {
       const url = baseOf(k) + '/chat/completions';
       const post = () => {
         const payload = JSON.stringify(body);
-        if (payload.length < 150000) return fetch(url, { method: 'POST', headers, body: payload, signal: controller.signal });
+        if (payload.length < 150000 || (IS_NATIVE && corsHosts.has(hostOf(url)))) return apiFetch(url, { method: 'POST', headers, body: payload, signal: controller.signal });
         setCap(t('sendingFile', 0));     // big body (files/images): show real upload progress
-        return xhrFetch(url, { headers, body: payload, signal: controller.signal }, p => setCap(p >= 1 ? firstCap : t('sendingFile', Math.round(p * 100))));
+        return xhrFetch(url, { headers, body: payload, signal: controller.signal }, p => setCap(p >= 1 ? firstCap : t('sendingFile', Math.round(p * 100)))).catch(e => IS_NATIVE && !controller.signal.aborted ? apiFetch(url, { method: 'POST', headers, body: payload, signal: controller.signal }) : Promise.reject(e));
       };
       // one model call; returns tool calls if the model asked for any
       const callOnce = async () => {
@@ -1140,6 +1168,7 @@ async function send(retry) {
     else {
       am.error = true;
       let msg = '⚠ ' + (e.message === 'Failed to fetch' ? 'Network/CORS error (Failed to fetch)' : e.message);
+      if (/Failed to fetch|NetworkError|Load failed/i.test(e.message) && !IS_NATIVE) msg += '\n\n' + t('corsHint');
       const pn = k.label || PROVIDERS[k.provider].name, site = k.provider === 'custom' ? '' : PROVIDERS[k.provider].site || '';
       if (/HTTP (529|503)|overload|capacity/i.test(e.message)) msg = '⚠ ' + t('busy', pn);
       else if (/HTTP (401|403)/.test(e.message)) msg += '\n\n' + t('badKey', pn);

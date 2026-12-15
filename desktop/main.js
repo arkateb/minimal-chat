@@ -2,7 +2,23 @@
 const { app, BrowserWindow, shell, Menu, ipcMain, net } = require('electron');
 const path = require('path');
 const URL = 'https://arkateb.github.io/minimal-chat/';
+// Some AI gateways send no CORS headers; add them here (desktop only) so the web app can still reach them, streaming included.
+function allowCors() {
+  const { session } = require('electron');
+  session.defaultSession.webRequest.onHeadersReceived((d, cb) => {
+    const h = d.responseHeaders || {};
+    const has = Object.keys(h).some(k => k.toLowerCase() === 'access-control-allow-origin');
+    if (has || !/^https?:/.test(d.url) || d.url.startsWith(URL)) return cb({ responseHeaders: h });
+    h['Access-Control-Allow-Origin'] = ['https://arkateb.github.io'];
+    h['Access-Control-Allow-Headers'] = ['authorization, content-type, x-title, x-api-key, http-referer'];
+    h['Access-Control-Allow-Methods'] = ['GET, POST, OPTIONS'];
+    const out = { responseHeaders: h };
+    if (d.method === 'OPTIONS') out.statusLine = 'HTTP/1.1 204 No Content';
+    cb(out);
+  });
+}
 function create() {
+  allowCors();
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 560,
     backgroundColor: '#0d0d0d', title: 'Mini Chat AI', icon: path.join(__dirname, 'icon.png'),
